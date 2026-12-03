@@ -3,40 +3,12 @@ import { Check } from 'lucide-react';
 import { workHighlights } from '../data/portfolioData';
 import type { WorkHighlight } from '../types';
 import { Reveal, Section, SectionHeading } from './ui';
+import { InteractiveFlow } from './InteractiveFlow';
 
 // Simple illustrations: the real products are private company code, so no screenshots.
 const line = 'stroke-zinc-300 dark:stroke-zinc-600';
 const card = 'fill-white stroke-zinc-200 dark:fill-zinc-800 dark:stroke-zinc-700';
 const text = 'fill-zinc-200 dark:fill-zinc-700';
-
-const FlowVisual = () => (
-  <svg viewBox="0 0 320 170" className="h-full w-full" aria-hidden>
-    <g fill="none" strokeWidth="2" className={line}>
-      <path d="M96 45 C 130 45, 130 85, 160 85" />
-      <path d="M96 125 C 130 125, 130 85, 160 85" />
-      <path d="M232 85 C 250 85, 250 45, 266 45" className="stroke-brand-400" strokeDasharray="5 4" />
-      <path d="M232 85 C 250 85, 250 125, 266 125" />
-    </g>
-    {[
-      { x: 24, y: 27 },
-      { x: 24, y: 107 },
-      { x: 266, y: 27, w: 40 },
-      { x: 266, y: 107, w: 40 },
-    ].map(({ x, y, w = 72 }, i) => (
-      <g key={i}>
-        <rect x={x} y={y} width={w} height="36" rx="9" strokeWidth="1.5" className={card} />
-        <rect x={x + 10} y={y + 11} width={w - 20} height="5" rx="2.5" className={text} />
-        <rect x={x + 10} y={y + 21} width={(w - 20) * 0.6} height="5" rx="2.5" className={text} />
-      </g>
-    ))}
-    <rect x="160" y="62" width="72" height="46" rx="10" className="fill-brand-500" />
-    <rect x="171" y="74" width="40" height="6" rx="3" className="fill-white/90" />
-    <rect x="171" y="86" width="50" height="5" rx="2.5" className="fill-white/50" />
-    <rect x="171" y="95" width="30" height="5" rx="2.5" className="fill-white/50" />
-    <circle cx="160" cy="85" r="4" className="fill-white stroke-brand-500" strokeWidth="2" />
-    <circle cx="232" cy="85" r="4" className="fill-white stroke-brand-500" strokeWidth="2" />
-  </svg>
-);
 
 const DocumentVisual = () => (
   <svg viewBox="0 0 320 170" className="h-full w-full" aria-hidden>
@@ -85,7 +57,7 @@ const TrackingVisual = () => (
 );
 
 const VISUALS: Record<WorkHighlight['visual'], React.FC> = {
-  flow: FlowVisual,
+  flow: InteractiveFlow,
   document: DocumentVisual,
   tracking: TrackingVisual,
 };
@@ -102,7 +74,7 @@ export const WorkHighlights: React.FC = () => (
         const Visual = VISUALS[h.visual];
         return (
           <Reveal key={h.id} delay={i * 0.08}>
-            <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900/60">
+            <article className="spotlight flex h-full flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white transition-shadow duration-300 hover:shadow-xl hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900/60">
               <div className="aspect-[16/8.5] border-b border-zinc-200 bg-zinc-50 bg-dots p-4 dark:border-zinc-800 dark:bg-zinc-900">
                 <Visual />
               </div>

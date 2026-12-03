@@ -13,6 +13,8 @@ export interface Project {
   description: string;
   category: string;
   image: string;
+  /** Optional tall, full-page screenshot: when set, the card scrolls through it on hover. */
+  fullPageImage?: string;
   techStack: string[];
   liveUrl: string;
   githubUrl: string;
@@ -48,7 +50,7 @@ export interface Certification {
 }
 
 export interface FocusArea {
-  icon: 'canvas' | 'realtime' | 'quality';
+  icon: 'canvas' | 'realtime' | 'quality' | 'ai';
   title: string;
   description: string;
   tags: string[];

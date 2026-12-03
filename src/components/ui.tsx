@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion, useSpring } from 'motion/react';
 
 /** Fades content up the first time it scrolls into view. */
 export const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string }> = ({
@@ -63,4 +63,28 @@ export const buttonStyles = {
   brand: `${buttonBase} bg-brand-600 text-white shadow-lg shadow-brand-600/25 hover:-translate-y-0.5 hover:bg-brand-700`,
   secondary: `${buttonBase} border border-zinc-200 bg-white text-zinc-800 hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800`,
   ghost: `${buttonBase} px-3 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white`,
+};
+
+/** Gently pulls its child toward the cursor while hovered (mouse only, off for reduced motion). */
+export const Magnetic: React.FC<{ children: React.ReactNode; strength?: number }> = ({ children, strength = 0.25 }) => {
+  const x = useSpring(0, { stiffness: 220, damping: 15, mass: 0.4 });
+  const y = useSpring(0, { stiffness: 220, damping: 15, mass: 0.4 });
+  const reduceMotion = useReducedMotion();
+
+  const onMove = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (reduceMotion || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    x.set((e.clientX - (rect.left + rect.width / 2)) * strength);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * strength);
+  };
+  const onLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.span className="inline-block" style={{ x, y }} onPointerMove={onMove} onPointerLeave={onLeave}>
+      {children}
+    </motion.span>
+  );
 };

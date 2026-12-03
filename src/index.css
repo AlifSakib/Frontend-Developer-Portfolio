@@ -100,3 +100,20 @@
   border: 2px solid transparent;
   background-clip: content-box;
 }
+
+/* Soft light that follows the cursor across cards (position set from JS) */
+.spotlight {
+  --spot-x: -999px;
+  --spot-y: -999px;
+  background-image: radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgb(99 102 241 / 0.09), transparent 45%);
+}
+.dark .spotlight {
+  background-image: radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgb(129 140 248 / 0.12), transparent 45%);
+}
+
+/* Circular reveal when switching theme (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Download, Github, Linkedin, Mail, Check, MapPin, Briefcase } from 'lucide-react';
 import { profile, resumeUrl, experiences } from '../data/portfolioData';
-import { buttonStyles } from './ui';
+import { Magnetic, buttonStyles } from './ui';
 import { trackEvent } from '../utils/analytics';
 import heroImageWebp from '../../assets/hero/personal-photo.webp';
 import heroImageJpeg from '../../assets/hero/personal-photo.jpeg';
@@ -13,8 +13,22 @@ const fadeUp = (delay: number) => ({
   transition: { duration: 0.6, delay, ease: [0.21, 0.47, 0.32, 0.98] as const },
 });
 
+/** Current time in Dhaka, filled in after mount so the prerendered HTML never shows a stale time. */
+function useDhakaTime() {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' });
+    const tick = () => setTime(format.format(new Date()));
+    tick();
+    const id = setInterval(tick, 30_000);
+    return () => clearInterval(id);
+  }, []);
+  return time;
+}
+
 export const Hero: React.FC = () => {
   const [copied, setCopied] = useState(false);
+  const dhakaTime = useDhakaTime();
 
   const copyEmail = async () => {
     try {
@@ -63,17 +77,21 @@ export const Hero: React.FC = () => {
           </motion.p>
 
           <motion.div {...fadeUp(0.32)} className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <a href="#work" className={buttonStyles.primary}>
-              See my work <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
-              href={resumeUrl}
-              download="Alif_Sakib_Frontend_Developer_CV.pdf"
-              onClick={() => trackEvent('resume_download', 'Resume', 'Hero')}
-              className={buttonStyles.secondary}
-            >
-              <Download className="h-4 w-4" /> Download CV
-            </a>
+            <Magnetic>
+              <a href="#highlights" className={buttonStyles.primary}>
+                See my work <ArrowRight className="h-4 w-4" />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a
+                href={resumeUrl}
+                download="Alif_Sakib_Frontend_Developer_CV.pdf"
+                onClick={() => trackEvent('resume_download', 'Resume', 'Hero')}
+                className={buttonStyles.secondary}
+              >
+                <Download className="h-4 w-4" /> Download CV
+              </a>
+            </Magnetic>
           </motion.div>
 
           <motion.div {...fadeUp(0.4)} className="mt-6 flex items-center justify-center gap-2.5 lg:justify-start">
@@ -144,6 +162,11 @@ export const Hero: React.FC = () => {
 
             <div className="mt-6 flex items-center justify-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
               <MapPin className="h-4 w-4" /> {profile.location}
+            {dhakaTime && (
+              <span className="text-zinc-400 dark:text-zinc-500">
+                · <span className="tabular-nums">{dhakaTime}</span> local time
+              </span>
+            )}
           </div>
         </motion.div>
       </div>

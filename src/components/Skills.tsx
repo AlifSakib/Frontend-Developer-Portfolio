@@ -14,7 +14,7 @@ export const Skills: React.FC = () => (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {GROUP_ORDER.map((group, i) => (
         <Reveal key={group} delay={(i % 3) * 0.06}>
-          <div className="h-full rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+          <div className="spotlight h-full rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
             <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{group}</h3>
             <ul className="mt-4 flex flex-wrap gap-2">
               {techStackList
@@ -40,7 +40,7 @@ export const Skills: React.FC = () => (
 
       {/* Education & certifications share the last grid cell */}
       <Reveal delay={0.12}>
-        <div className="h-full space-y-5 rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+        <div className="spotlight h-full space-y-5 rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
           {education.map((ed) => (
             <div key={ed.degree} className="flex gap-3">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/70 dark:text-brand-300">

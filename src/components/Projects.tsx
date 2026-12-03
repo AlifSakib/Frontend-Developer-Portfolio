@@ -24,15 +24,26 @@ const BrowserFrame: React.FC<{ project: Project; onOpen: () => void }> = ({ proj
       </span>
     </div>
     <div className="relative overflow-hidden">
-      <img
-        src={project.image}
-        alt={`Screenshot of ${project.title}`}
-        loading="lazy"
-        decoding="async"
-        width={1400}
-        height={663}
-        className="aspect-[16/9] w-full object-cover object-top transition-transform duration-700 group-hover/img:scale-[1.03]"
-      />
+      {project.fullPageImage ? (
+        // Tall screenshot: slowly scrolls from top to bottom while hovered
+        <img
+          src={project.fullPageImage}
+          alt={`Screenshot of ${project.title}`}
+          loading="lazy"
+          decoding="async"
+          className="aspect-[16/9] w-full object-cover object-top transition-[object-position] duration-[5000ms] ease-in-out group-hover/img:object-bottom motion-reduce:transition-none"
+        />
+      ) : (
+        <img
+          src={project.image}
+          alt={`Screenshot of ${project.title}`}
+          loading="lazy"
+          decoding="async"
+          width={1400}
+          height={663}
+          className="aspect-[16/9] w-full object-cover object-top transition-transform duration-700 group-hover/img:scale-[1.03]"
+        />
+      )}
       <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-900/80 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur transition-opacity group-hover/img:opacity-100">
         <Maximize2 className="h-3.5 w-3.5" /> Details & live preview
       </span>
@@ -92,7 +103,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
 
       {/* Featured project */}
       <Reveal>
-        <article className="grid items-center gap-8 rounded-3xl border border-zinc-200 bg-white p-4 sm:p-6 lg:grid-cols-[1.4fr_1fr] lg:gap-10 dark:border-zinc-800 dark:bg-zinc-900/60">
+        <article className="spotlight grid items-center gap-8 rounded-3xl border border-zinc-200 bg-white p-4 sm:p-6 lg:grid-cols-[1.4fr_1fr] lg:gap-10 dark:border-zinc-800 dark:bg-zinc-900/60">
           <BrowserFrame project={featured} onOpen={() => onSelectProject(featured)} />
           <div className="space-y-4 px-2 pb-2 lg:px-0">
             <span className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
@@ -113,7 +124,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {rest.map((project, i) => (
           <Reveal key={project.id} delay={(i % 2) * 0.08}>
-            <article className="flex h-full flex-col gap-5 rounded-3xl border border-zinc-200 bg-white p-4 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-900/5 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
+            <article className="spotlight flex h-full flex-col gap-5 rounded-3xl border border-zinc-200 bg-white p-4 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-900/5 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
               <BrowserFrame project={project} onOpen={() => onSelectProject(project)} />
               <div className="flex flex-1 flex-col gap-3 px-1">
                 <div className="flex items-center justify-between gap-3">

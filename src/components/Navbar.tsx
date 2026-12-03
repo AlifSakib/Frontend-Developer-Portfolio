@@ -1,22 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, X, Moon, Sun, Download } from 'lucide-react';
+import { Menu, X, Moon, Sun, Download, Command } from 'lucide-react';
 import { resumeUrl } from '../data/portfolioData';
 import { trackEvent } from '../utils/analytics';
+import { toggleTheme } from '../utils/theme';
 
 const NAV_LINKS = [
   { name: 'About', id: 'about' },
-  { name: 'Work', id: 'work' },
+  { name: 'Work', id: 'highlights' },
+  { name: 'Projects', id: 'work' },
   { name: 'Experience', id: 'experience' },
   { name: 'Skills', id: 'skills' },
   { name: 'Contact', id: 'contact' },
 ];
 
 interface NavbarProps {
-  onToggleTheme: () => void;
+  onOpenPalette: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onToggleTheme }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenPalette }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [active, setActive] = useState('');
@@ -34,6 +36,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleTheme }) => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(entry.target.id);
+          // Clear the highlight when the active section leaves the middle of the screen
+          else setActive((current) => (current === entry.target.id ? '' : current));
         });
       },
       { rootMargin: '-45% 0px -50% 0px' }
@@ -54,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleTheme }) => {
 
   const themeButton = (
     <button
-      onClick={onToggleTheme}
+      onClick={(e) => toggleTheme({ x: e.clientX, y: e.clientY })}
       className="rounded-full p-2.5 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
       aria-label="Toggle dark mode"
     >
@@ -104,6 +108,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleTheme }) => {
         </nav>
 
         <div className="hidden items-center gap-1 md:flex">
+          <button
+            onClick={onOpenPalette}
+            className="mr-1 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-white"
+            aria-label="Open command menu"
+          >
+            <Command className="h-3.5 w-3.5" />
+            <kbd className="font-sans">K</kbd>
+          </button>
           {themeButton}
           <a
             href={resumeUrl}

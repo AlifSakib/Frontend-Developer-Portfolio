@@ -48,7 +48,14 @@ export const focusAreas: FocusArea[] = [
     title: 'Reliable, maintainable code',
     description:
       'Typed components, state that is easy to reason about, end-to-end tests that catch regressions early, and clear docs for the team.',
-    tags: ['TypeScript', 'Redux Toolkit', 'Playwright', 'Claude Code'],
+    tags: ['TypeScript', 'Redux Toolkit', 'Playwright'],
+  },
+  {
+    icon: 'ai',
+    title: 'Building with AI',
+    description:
+      'I use Claude Code and custom Claude skills every day to move faster on features and refactoring, and I build AI into products, like the Gemini-powered recommendations in GiftGenie.',
+    tags: ['Claude Code', 'Claude skills', 'Gemini API'],
   },
 ];
 
@@ -299,6 +306,29 @@ export const workHighlights: WorkHighlight[] = [
     ],
     tags: ['Next.js', 'WebSockets', 'Apollo GraphQL'],
   },
+];
+
+/** Quotes I like about building software (and life). Only well-attributed ones. */
+export const devQuotes: { text: string; author: string }[] = [
+  {
+    text: 'Any fool can write code that a computer can understand. Good programmers write code that humans can understand.',
+    author: 'Martin Fowler',
+  },
+  {
+    text: 'Every great developer you know got there by solving problems they were unqualified to solve until they actually did it.',
+    author: 'Patrick McKenzie',
+  },
+  { text: 'Simplicity is prerequisite for reliability.', author: 'Edsger W. Dijkstra' },
+  { text: 'Make it work, make it right, make it fast.', author: 'Kent Beck' },
+  { text: 'Experience is the name everyone gives to their mistakes.', author: 'Oscar Wilde' },
+  {
+    text: 'Programs must be written for people to read, and only incidentally for machines to execute.',
+    author: 'Harold Abelson',
+  },
+  { text: 'The best way to predict the future is to invent it.', author: 'Alan Kay' },
+  { text: "Programming isn't about what you know; it's about what you can figure out.", author: 'Chris Pine' },
+  { text: 'Code is like humor. When you have to explain it, it’s bad.', author: 'Cory House' },
+  { text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds' },
 ];
 
 export const education: Education[] = [
