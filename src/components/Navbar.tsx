@@ -1,185 +1,164 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Moon, Sun, FileText, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { UserProfile } from '../types';
-import { APP_SHORT_VERSION } from '../utils/version';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Menu, X, Moon, Sun, Download } from 'lucide-react';
+import { resumeUrl } from '../data/portfolioData';
+import { trackEvent } from '../utils/analytics';
+
+const NAV_LINKS = [
+  { name: 'About', id: 'about' },
+  { name: 'Work', id: 'work' },
+  { name: 'Experience', id: 'experience' },
+  { name: 'Skills', id: 'skills' },
+  { name: 'Contact', id: 'contact' },
+];
 
 interface NavbarProps {
-  profile: UserProfile;
-  activeSection: string;
-  isDarkMode: boolean;
   onToggleTheme: () => void;
-  onOpenCustomizer: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  profile,
-  activeSection,
-  isDarkMode,
-  onToggleTheme,
-  onOpenCustomizer
-}) => {
+export const Navbar: React.FC<NavbarProps> = ({ onToggleTheme }) => {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [active, setActive] = useState('');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navLinks = [
-    { name: 'Home', href: '#home' },
-    { name: 'About', href: '#about' },
-    { name: 'Services', href: '#services' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Resume', href: '#resume' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  // Highlight the section currently in the middle of the viewport
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    ['home', ...NAV_LINKS.map((l) => l.id)].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
-    setIsMobileMenuOpen(false);
-  };
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
+
+  const themeButton = (
+    <button
+      onClick={onToggleTheme}
+      className="rounded-full p-2.5 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+      aria-label="Toggle dark mode"
+    >
+      {/* Both icons are rendered and CSS picks one, so prerendered HTML matches every theme */}
+      <Moon className="h-4 w-4 dark:hidden" />
+      <Sun className="hidden h-4 w-4 dark:block" />
+    </button>
+  );
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-xs py-4 border-b border-slate-200/60 dark:border-slate-800'
-          : 'bg-transparent py-6'
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
-        {/* Brand Logo & Version Badge */}
-        <div className="flex items-center gap-2.5">
-          <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, '#home')}
-            className="font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white flex items-center gap-1 group"
-          >
-            <span>{profile.handle || 'alif.dev'}</span>
-            <span className="w-2 h-2 rounded-full bg-blue-600 group-hover:scale-150 transition-transform"></span>
-          </a>
-          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
-            {APP_SHORT_VERSION}
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
+      <div
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2 transition-all duration-300 sm:px-5 ${
+          isScrolled || isMenuOpen
+            ? 'border border-zinc-200/80 bg-white/80 shadow-lg shadow-zinc-900/5 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/80'
+            : 'border border-transparent'
+        }`}
+      >
+        <a href="#home" className="flex items-center gap-2 font-extrabold tracking-tight text-zinc-900 dark:text-white">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-brand-500 to-violet-500 text-sm text-white">
+            A
           </span>
-        </div>
+          <span className="text-base">Alif Sakib</span>
+        </a>
 
-        {/* Desktop Nav Items */}
-        <nav className="hidden md:flex items-center gap-7">
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.name.toLowerCase();
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className={`text-sm font-bold tracking-tight transition-colors relative py-1 ${
-                  isActive
-                    ? 'text-blue-600 dark:text-blue-400 font-extrabold'
-                    : 'text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400'
-                }`}
-              >
-                {link.name}
-                {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></span>
-                )}
-              </a>
-            );
-          })}
-
-          <div className="flex items-center gap-2 pl-4 border-l border-slate-200 dark:border-slate-800">
-            {/* Theme Toggle */}
-            <button
-              onClick={onToggleTheme}
-              className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              aria-label="Toggle theme"
-              title="Toggle Light / Dark Mode"
-            >
-              {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-            </button>
-
-            {/* Profile Customizer */}
-            <button
-              onClick={onOpenCustomizer}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition"
-              title="Customize your portfolio profile details"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" /> Edit Profile
-            </button>
-
-            {/* Quick Resume Link */}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          {NAV_LINKS.map((link) => (
             <a
-              href="#resume"
-              onClick={(e) => handleNavClick(e, '#resume')}
-              className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition"
+              key={link.id}
+              href={`#${link.id}`}
+              className={`relative isolate rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                active === link.id
+                  ? 'text-zinc-900 dark:text-white'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+              }`}
             >
-              <FileText className="w-3.5 h-3.5" /> Resume
+              {active === link.id && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 -z-10 rounded-full bg-zinc-100 dark:bg-zinc-800"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                />
+              )}
+              {link.name}
             </a>
-          </div>
+          ))}
         </nav>
 
-        {/* Mobile Hamburger & Theme Buttons */}
-        <div className="flex md:hidden items-center gap-2">
-          <button
-            onClick={onToggleTheme}
-            className="p-2 rounded-full text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-            aria-label="Toggle theme"
+        <div className="hidden items-center gap-1 md:flex">
+          {themeButton}
+          <a
+            href={resumeUrl}
+            download="Alif_Sakib_Frontend_Developer_CV.pdf"
+            onClick={() => trackEvent('resume_download', 'Resume', 'Navbar')}
+            className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
-            {isDarkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
-          </button>
+            <Download className="h-3.5 w-3.5" /> CV
+          </a>
+        </div>
+
+        <div className="flex items-center gap-1 md:hidden">
+          {themeButton}
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-lg text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
-            aria-label="Toggle menu"
+            onClick={() => setIsMenuOpen((o) => !o)}
+            className="rounded-full p-2.5 text-zinc-800 transition hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
           >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-6 space-y-4 shadow-xl">
-          <div className="flex flex-col space-y-3">
-            {navLinks.map((link) => (
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.nav
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="mx-auto mt-2 max-w-6xl rounded-3xl border border-zinc-200 bg-white p-3 shadow-xl md:hidden dark:border-zinc-800 dark:bg-zinc-950"
+            aria-label="Mobile"
+          >
+            {NAV_LINKS.map((link) => (
               <a
-                key={link.name}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="text-base font-bold text-slate-800 dark:text-slate-200 hover:text-blue-600 py-1"
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={() => setIsMenuOpen(false)}
+                className="block rounded-2xl px-4 py-3 text-base font-medium text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900"
               >
                 {link.name}
               </a>
             ))}
-          </div>
-
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
-            <button
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                onOpenCustomizer();
-              }}
-              className="w-full py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-2"
-            >
-              <SlidersHorizontal className="w-4 h-4 text-blue-600" /> Customize Profile Info
-            </button>
             <a
-              href="#resume"
-              onClick={(e) => handleNavClick(e, '#resume')}
-              className="w-full py-2.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center gap-2 text-center"
+              href={resumeUrl}
+              download="Alif_Sakib_Frontend_Developer_CV.pdf"
+              onClick={() => trackEvent('resume_download', 'Resume', 'Mobile menu')}
+              className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900"
             >
-              <FileText className="w-4 h-4" /> View Full Technical Resume
+              <Download className="h-4 w-4" /> Download CV
             </a>
-          </div>
-        </div>
-      )}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

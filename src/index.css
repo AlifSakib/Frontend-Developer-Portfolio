@@ -1,162 +1,102 @@
 @import "tailwindcss";
 
-@layer base {
-  html, body {
-    overflow-x: hidden;
-    max-width: 100%;
-    width: 100%;
-    position: relative;
-  }
-
-  * {
-    scroll-behavior: smooth;
-  }
-}
-
-/* Tailwind v4: Enable class-based dark mode */
+/* Class-based dark mode */
 @custom-variant dark (&:is(.dark, .dark *));
 
-@keyframes morph {
-  0% {
-    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-  }
-  50% {
-    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-  }
-  100% {
-    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-  }
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Brand accent: indigo leaning violet */
+  --color-brand-50: oklch(0.962 0.018 272);
+  --color-brand-100: oklch(0.93 0.034 272);
+  --color-brand-200: oklch(0.87 0.065 274);
+  --color-brand-300: oklch(0.785 0.115 274);
+  --color-brand-400: oklch(0.68 0.165 277);
+  --color-brand-500: oklch(0.585 0.215 279);
+  --color-brand-600: oklch(0.52 0.235 280);
+  --color-brand-700: oklch(0.457 0.215 281);
+  --color-brand-800: oklch(0.398 0.177 282);
+  --color-brand-900: oklch(0.359 0.135 282);
+  --color-brand-950: oklch(0.257 0.09 282);
+
+  --animate-marquee: marquee 40s linear infinite;
 }
 
 @keyframes wave {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  20%, 60% {
-    transform: rotate(14deg);
-  }
-  40%, 80% {
-    transform: rotate(-10deg);
-  }
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20%, 40% { transform: rotate(-8deg); }
 }
 
-@keyframes spinSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
-  50% {
-    transform: translateY(-8px);
-  }
-}
 
-@keyframes shimmerSweep {
-  0% {
-    background-position: -200% 0;
+  body {
+    @apply bg-white text-zinc-700 antialiased dark:bg-zinc-950 dark:text-zinc-300;
+    overflow-x: hidden;
   }
-  100% {
-    background-position: 200% 0;
+
+  ::selection {
+    @apply bg-brand-500 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
   }
 }
 
-@keyframes cursorBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+@utility text-gradient {
+  @apply bg-linear-to-r from-brand-600 via-violet-500 to-sky-500 bg-clip-text text-transparent dark:from-brand-300 dark:via-violet-300 dark:to-sky-300;
 }
 
-.animate-morph {
-  animation: morph 8s ease-in-out infinite;
+/* Subtle dotted grid used behind the hero */
+@utility bg-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgb(0 0 0 / 0.07) 1px, transparent 0);
+  background-size: 24px 24px;
+  @variant dark {
+    background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0);
+  }
 }
 
-.animate-wave {
-  display: inline-block;
-  transform-origin: 70% 70%;
-  animation: wave 2.2s infinite;
+/* Fade the edges of the logo strip */
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
-.animate-spin-slow {
-  animation: spinSlow 12s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
 }
 
-.animate-float {
-  animation: floatSlow 4s ease-in-out infinite;
-}
-
-.animate-cursor {
-  animation: cursorBlink 1s infinite;
-}
-
-.animate-shimmer {
-  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0) 100%);
-  background-size: 200% 100%;
-  animation: shimmerSweep 3s infinite;
-}
-
-
-/* Custom scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-.dark ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: #d4d4d8;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #3f3f46;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
-}
-
-/* Prevent dark scrollbar track from bleeding into light modals & popups */
-.dark .bg-white::-webkit-scrollbar-track,
-.dark [class*="bg-white"]::-webkit-scrollbar-track {
-  background: #f8fafc;
-}
-.dark .bg-white::-webkit-scrollbar-thumb,
-.dark [class*="bg-white"]::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-}
-
-/* Print Styles for Technical Resume */
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #printable-resume, #printable-resume * {
-    visibility: visible;
-  }
-  #printable-resume {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 20px;
-    background: white !important;
-    color: black !important;
-    box-shadow: none !important;
-  }
-  .no-print {
-    display: none !important;
-  }
-}
-

@@ -1,218 +1,190 @@
-import React, { useState } from 'react';
-import { Project } from '../types';
-import { X, ExternalLink, Github, Sparkles, Layers, CheckCircle2, Play, LayoutGrid } from 'lucide-react';
-import { EcommerceDemo } from './demos/EcommerceDemo';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { X, ArrowUpRight, Github, CheckCircle2, Play, LayoutGrid } from 'lucide-react';
+import type { Project } from '../types';
 import { AnalyticsDemo } from './demos/AnalyticsDemo';
 import { KanbanDemo } from './demos/KanbanDemo';
-import { CodeSandboxDemo } from './demos/CodeSandboxDemo';
 import { WeatherDemo } from './demos/WeatherDemo';
 import { DocuCanvasDemo } from './demos/DocuCanvasDemo';
 import { GiftGenieDemo } from './demos/GiftGenieDemo';
 
 interface ProjectModalProps {
-  project: Project | null;
+  project: Project;
   onClose: () => void;
 }
 
+const DEMOS: Record<NonNullable<Project['interactiveDemoId']>, React.FC> = {
+  analytics: AnalyticsDemo,
+  kanban: KanbanDemo,
+  weather: WeatherDemo,
+  docucanvas: DocuCanvasDemo,
+  'gift-genie': GiftGenieDemo,
+};
+
 export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'interactive'>('overview');
+  const [tab, setTab] = useState<'overview' | 'demo'>('overview');
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const Demo = project.interactiveDemoId ? DEMOS[project.interactiveDemoId] : null;
 
-  if (!project) return null;
+  // Close on Escape, lock page scroll, keep focus inside the dialog
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
 
-  const renderDemo = () => {
-    switch (project.interactiveDemoId) {
-      case 'ecommerce':
-        return <EcommerceDemo />;
-      case 'analytics':
-        return <AnalyticsDemo />;
-      case 'kanban':
-        return <KanbanDemo />;
-      case 'code-sandbox':
-        return <CodeSandboxDemo />;
-      case 'weather':
-        return <WeatherDemo />;
-      case 'docucanvas':
-        return <DocuCanvasDemo />;
-      case 'gift-genie':
-        return (
-          <GiftGenieDemo />
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
-      default:
-        return (
-          <div className="p-12 text-center text-slate-500 bg-slate-50 dark:bg-slate-800 rounded-xl">
-            <p>Live sandbox prototype for this module is ready.</p>
-          </div>
-        );
-    }
-  };
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [onClose]);
+
+  const tabClass = (active: boolean) =>
+    `inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+      active
+        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+        : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800'
+    }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
-      <div
-        className="bg-white dark:bg-slate-900 w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden text-slate-900 dark:text-slate-100"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      onClick={onClose}
+    >
+      <motion.div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        tabIndex={-1}
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.21, 0.47, 0.32, 0.98] }}
         onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl bg-white text-zinc-700 shadow-2xl outline-none sm:rounded-3xl dark:bg-zinc-900 dark:text-zinc-300"
       >
-        {/* Header Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-          <div className="flex items-center gap-3">
-            <span className="px-2.5 py-1 text-xs font-bold uppercase rounded bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-              {project.category}
-            </span>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate max-w-md">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-800">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase dark:text-brand-400">{project.category}</p>
+            <h3 id="project-modal-title" className="mt-1 text-2xl font-extrabold text-zinc-900 dark:text-white">
               {project.title}
             </h3>
           </div>
+          <button
+            onClick={onClose}
+            className="rounded-full p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              aria-label="Close dialog"
-            >
-              <X className="w-5 h-5" />
+        {Demo && (
+          <div className="flex gap-1 border-b border-zinc-200 px-6 py-3 dark:border-zinc-800" role="tablist">
+            <button role="tab" aria-selected={tab === 'overview'} onClick={() => setTab('overview')} className={tabClass(tab === 'overview')}>
+              <LayoutGrid className="h-4 w-4" /> Overview
+            </button>
+            <button role="tab" aria-selected={tab === 'demo'} onClick={() => setTab('demo')} className={tabClass(tab === 'demo')}>
+              <Play className="h-4 w-4" /> Try it here
             </button>
           </div>
-        </div>
+        )}
 
-        {/* Tab Toggle Bar */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 px-6 bg-white dark:bg-slate-900">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`py-3 px-4 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition ${
-              activeTab === 'overview'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-            }`}
-          >
-            <LayoutGrid className="w-4 h-4" /> Project Overview & Case Study
-          </button>
-          {project.interactiveDemoId && (
-            <button
-              onClick={() => setActiveTab('interactive')}
-              className={`py-3 px-4 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition ${
-                activeTab === 'interactive'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
-            >
-              <Play className="w-4 h-4 text-emerald-500" /> Live Interactive Sandbox
-            </button>
-          )}
-        </div>
-
-        {/* Modal Body Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {activeTab === 'interactive' && project.interactiveDemoId ? (
-            <div>{renderDemo()}</div>
+        <div className="flex-1 overflow-y-auto p-6">
+          {tab === 'demo' && Demo ? (
+            <Demo />
           ) : (
-            <>
-              {/* Cover Image & Quick Action Bar */}
-              <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 aspect-21/9 bg-slate-100 dark:bg-slate-800">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent flex items-end p-6">
-                  <div className="text-white space-y-1">
-                    <p className="text-sm font-medium text-slate-200">{project.tagline}</p>
-                  </div>
-                </div>
+            <div className="space-y-6">
+              <img
+                src={project.image}
+                alt={`Screenshot of ${project.title}`}
+                className="aspect-[16/8] w-full rounded-2xl border border-zinc-200 object-cover object-top dark:border-zinc-800"
+              />
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                >
+                  Open live site <ArrowUpRight className="h-4 w-4" />
+                </a>
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  <Github className="h-4 w-4" /> Source code
+                </a>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.techStack.map(t => (
-                    <span
-                      key={t}
-                      className="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-4 py-2 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 transition"
-                  >
-                    <Github className="w-4 h-4" /> View Code
-                  </a>
-                  {project.interactiveDemoId ? (
-                    <button
-                      onClick={() => setActiveTab('interactive')}
-                      className="px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 transition shadow-sm"
-                    >
-                      <Play className="w-4 h-4 fill-white" /> Try Interactive Demo
-                    </button>
-                  ) : (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 transition shadow-sm"
-                    >
-                      <ExternalLink className="w-4 h-4" /> Live Demo
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              {/* Detailed Breakdown */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <div className="md:col-span-2 space-y-4">
+              <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
+                <div className="space-y-6">
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-blue-600" /> Problem & Solution
-                    </h4>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {project.longDescription}
-                    </p>
+                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">What it is</h4>
+                    <p className="mt-2 text-sm leading-relaxed">{project.description}</p>
                   </div>
-
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-blue-600" /> Key Features & Capabilities
-                    </h4>
-                    <ul className="space-y-2">
-                      {project.keyFeatures.map((feat, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                          <span>{feat}</span>
+                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">Key features</h4>
+                    <ul className="mt-3 space-y-2.5">
+                      {project.keyFeatures.map((f) => (
+                        <li key={f} className="flex items-start gap-2.5 text-sm">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                          <span>{f}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
 
-                <div className="space-y-4 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 h-fit">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Engineering Highlights</h4>
-                  <div className="space-y-2">
-                    {project.highlights.map((h, i) => (
-                      <div key={i} className="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 p-2.5 rounded border border-slate-200/80 dark:border-slate-800">
-                        ⚡ {h}
-                      </div>
-                    ))}
+                <aside className="h-fit space-y-5 rounded-2xl bg-zinc-50 p-5 dark:bg-zinc-800/50">
+                  <div>
+                    <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">Built with</h4>
+                    <ul className="mt-3 flex flex-wrap gap-1.5">
+                      {project.techStack.map((t) => (
+                        <li key={t} className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-
                   {project.architectureNotes && (
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Architecture</span>
-                      <p className="text-xs text-slate-600 dark:text-slate-300">
-                        {project.architectureNotes}
-                      </p>
+                    <div>
+                      <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">How it works</h4>
+                      <p className="mt-2 text-sm leading-relaxed">{project.architectureNotes}</p>
                     </div>
                   )}
-                </div>
+                </aside>
               </div>
-            </>
+            </div>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

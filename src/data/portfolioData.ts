@@ -1,624 +1,334 @@
-import { UserProfile, TechStackItem, Project, Experience, Education, Certification, FreelanceService } from '../types';
-import docucanvasShot from '../../assets/project-images/doc-canvas.png';
-import pulseShot from '../../assets/project-images/Dashboard.png';
-import kanbanShot from '../../assets/project-images/kanban.png';
-import giftShot from '../../assets/project-images/gift.png';
-import auraShot from '../../assets/project-images/Aura.png';
+import type { UserProfile, TechStackItem, Project, Experience, Education, Certification, FocusArea, WorkHighlight } from '../types';
+import docucanvasShot from '../../assets/project-images/doc-canvas.webp';
+import pulseShot from '../../assets/project-images/dashboard.webp';
+import kanbanShot from '../../assets/project-images/kanban.webp';
+import giftShot from '../../assets/project-images/gift.webp';
+import auraShot from '../../assets/project-images/aura.webp';
 
-export const initialProfile: UserProfile = {
-  name: "Alif Sakib",
-  formalName: "MD. SAKIB HOSSAIN ALIF",
-  handle: "alif.dev",
-  title: "Frontend Developer",
-  title1: "Frontend Developer | React.js | Next.js | TypeScript",
-  wavingEmoji: "👋",
-  location: "Dhaka, Bangladesh 📍",
-  bio: "Hi, I'm Alif Sakib — a Frontend Developer with 3+ years of experience building scalable web applications, conversational platforms, and document management systems. Proficient in Next.js, React, and TypeScript, with expertise in API integrations (GraphQL, REST, Meta) and real-time WebSockets. 📍",
-  aboutTitle:
-    "Frontend Developer focused on scalable web apps, conversational platforms & document systems 📍",
-  aboutText1:
-    "With 3+ years of professional experience, I build scalable web applications, conversational platforms, and document management systems using Next.js, React, and TypeScript — with hands-on experience integrating APIs (GraphQL, REST, Meta) and real-time WebSockets.",
-  aboutText2:
-    "Beyond shipping clean, maintainable code, I craft rich editing and canvas experiences (React Slate, React Konva, React Flow), diagnose stubborn UI bugs, write automated tests with Playwright, and translate complex Figma designs into responsive, living web applications.",
-  avatarUrl: "#",
-  statusText:
-    "Available for frontend engineering, UI motion & bug fixing",
+export const profile: UserProfile = {
+  name: 'Alif Sakib',
+  formalName: 'Md. Sakib Hossain Alif',
+  firstName: 'Alif',
+  role: 'Frontend Developer',
+  headline: 'I build complex, interactive frontends that feel simple to use.',
+  intro:
+    'Frontend Developer with 3+ years of experience in React, Next.js and TypeScript. I work on the hard parts of the UI: visual flow builders, canvas document editors, rich text editing and real-time dashboards.',
+  location: 'Dhaka, Bangladesh',
+  currentRole: 'Frontend Developer at The Red IT',
   isOpenToWork: true,
-  yearsOfExperience: "3+",
-  completedProjectsCount: "20+",
-  happyClientsCount: "15+",
-  githubUrl: "https://github.com/alifsakib",
-  linkedinUrl: "https://linkedin.com/in/alifsakib",
-  email: "alifsakib@gmail.com",
-  phone: "+880 177 577 8144",
-  resumeDownloadUrl: "#resume",
+  statusText: 'Open to new roles & freelance work',
+  yearsOfExperience: '3+',
+  aboutParagraphs: [
+    "I'm a frontend developer from Dhaka who enjoys turning messy, complex workflows into interfaces people can actually use. Over the last 3+ years I've worked across four product teams: a multi-channel messaging platform, a document management system, a national courier network and an agri-tech marketplace.",
+    'Most of my work sits where UI gets difficult: node-based flow builders with React Flow, canvas editors with React Konva, rich text with Slate, and live data over WebSockets and GraphQL. I care about clean, typed code, automated tests with Playwright, and documentation the next developer can follow.',
+  ],
+  githubUrl: 'https://github.com/AlifSakib',
+  linkedinUrl: 'https://linkedin.com/in/alifsakib',
+  email: 'alifsakib@gmail.com',
+  phone: '+880 177 577 8144',
 };
 
+export const focusAreas: FocusArea[] = [
+  {
+    icon: 'canvas',
+    title: 'Complex interactive UIs',
+    description:
+      'Visual flow builders, canvas-based document editors, form and query builders, and rich text editing for non-technical users.',
+    tags: ['React Flow', 'React Konva', 'Slate', 'dnd-kit'],
+  },
+  {
+    icon: 'realtime',
+    title: 'Real-time & data-heavy apps',
+    description:
+      'Dashboards and tracking systems that stay in sync with the backend, from API contracts to live WebSocket updates.',
+    tags: ['GraphQL', 'Apollo', 'WebSockets', 'React Query'],
+  },
+  {
+    icon: 'quality',
+    title: 'Reliable, maintainable code',
+    description:
+      'Typed components, state that is easy to reason about, end-to-end tests that catch regressions early, and clear docs for the team.',
+    tags: ['TypeScript', 'Redux Toolkit', 'Playwright', 'Claude Code'],
+  },
+];
+
 export const techStackList: TechStackItem[] = [
-  { 
-    name: 'React', 
-    category: 'frontend', 
-    iconKey: 'react', 
-    color: '#00D8FF', 
-    proficiency: 96, 
-    experienceYears: '4 yrs', 
-    description: 'Hooks, Custom Hooks, Context API, React 19, Suspense, Concurrent Mode',
-    funFact: 'React 19 eliminates manual useMemo & useCallback boilerplate with its automatic compiler.'
-  },
-  { 
-    name: 'Next.js', 
-    category: 'frontend', 
-    iconKey: 'nextjs', 
-    color: '#000000', 
-    proficiency: 90, 
-    experienceYears: '3 yrs', 
-    description: 'App Router, Server Components (RSC), SSR, SSG, API Routes',
-    funFact: 'Next.js streaming with Suspense delivers initial HTML in milliseconds for sub-second LCP.'
-  },
-  { 
-    name: 'TypeScript', 
-    category: 'core', 
-    iconKey: 'typescript', 
-    color: '#3178C6', 
-    proficiency: 90, 
-    experienceYears: '3 yrs', 
-    description: 'Strict typing, Generics, Interfaces, Type Narrowing',
-    funFact: 'Static type checking eliminates ~15% of common frontend production bugs before code review.'
-  },
-  { 
-    name: 'Tailwind CSS', 
-    category: 'styling', 
-    iconKey: 'tailwind', 
-    color: '#38BDF8', 
-    proficiency: 95, 
-    experienceYears: '3 yrs', 
-    description: 'Utility-first CSS, Custom themes, JIT compiler, Responsive layouts',
-    funFact: 'Tailwind JIT engine generates only the exact utility classes used, producing <15kB production CSS.'
-  },
-  { 
-    name: 'Node.js', 
-    category: 'backend', 
-    iconKey: 'nodejs', 
-    color: '#339933', 
-    proficiency: 84, 
-    experienceYears: '3 yrs', 
-    description: 'Express REST APIs, Middleware, Auth tokens, Backend integrations',
-    funFact: 'The V8 non-blocking event loop handles thousands of concurrent connections on a single thread.'
-  },
-  { 
-    name: 'GraphQL', 
-    category: 'backend', 
-    iconKey: 'graphql', 
-    color: '#E10098', 
-    proficiency: 85, 
-    experienceYears: '2.5 yrs', 
-    description: 'Apollo Client, Schema design, Queries, Mutations, Subscription caching',
-    funFact: 'Prevents over-fetching and under-fetching by letting UI components ask for exact JSON fields.'
-  },
-  { 
-    name: 'Redux / Zustand', 
-    category: 'frontend', 
-    iconKey: 'redux', 
-    color: '#764ABC', 
-    proficiency: 88, 
-    experienceYears: '3 yrs', 
-    description: 'State management, Redux Toolkit (RTK), Zustand micro-stores',
-    funFact: 'Zustand selector subscriptions re-render only the exact component that consumes changed state.'
-  },
-  { 
-    name: 'JavaScript ES6+', 
-    category: 'core', 
-    iconKey: 'javascript', 
-    color: '#F7DF1E', 
-    proficiency: 95, 
-    experienceYears: '4 yrs', 
-    description: 'Async/Await, Closures, DOM manipulation, Event Loop debugging',
-    funFact: 'Created in 10 days in 1995 by Brendan Eich, now executing on over 98% of all websites globally.'
-  },
-  { 
-    name: 'Git & GitHub', 
-    category: 'tooling', 
-    iconKey: 'git', 
-    color: '#F05032', 
-    proficiency: 92, 
-    experienceYears: '4 yrs', 
-    description: 'Branching workflows, PR reviews, Git bisect, CI/CD Actions',
-    funFact: 'Git bisect performs a binary search across commit history to isolate the exact commit that caused a bug.'
-  },
-  { 
-    name: 'Vite', 
-    category: 'tooling', 
-    iconKey: 'vite', 
-    color: '#BD34FE', 
-    proficiency: 92, 
-    experienceYears: '3 yrs', 
-    description: 'Fast HMR, Build optimization, Rollup bundling',
-    funFact: 'Leverages native browser ES modules (ESM) to provide instant <50ms hot-module replacement.'
-  },
-  { 
-    name: 'HTML5 / a11y', 
-    category: 'core', 
-    iconKey: 'html', 
-    color: '#E44D26', 
-    proficiency: 98, 
-    experienceYears: '5 yrs', 
-    description: 'Semantic markup, WCAG AA accessibility, SEO-friendly DOM',
-    funFact: 'Semantic landmarks (<main>, <article>, <nav>) boost SEO index ranking and screen reader usability.'
-  },  { 
-    name: 'CSS3 / Sass', 
-    category: 'styling', 
-    iconKey: 'css', 
-    color: '#1572B6', 
-    proficiency: 94, 
-    experienceYears: '5 yrs', 
-    description: 'CSS Grid, Flexbox, Animations, Cross-browser bug fixes', 
-    funFact: 'GPU-accelerated CSS properties (transform, opacity) render at silk-smooth 60fps without layout thrashing.'
-  },
-  { 
-    name: 'Material-UI', 
-    category: 'styling', 
-    iconKey: 'mui', 
-    color: '#007FFF', 
-    proficiency: 82, 
-    experienceYears: '2 yrs', 
-    description: 'MUI components, ThemeProvider, design tokens, Data Grid', 
-    funFact: 'MUI ships ~25,000 pre-built component variants, cutting complex admin dashboard build time in half.'
-  },
-  { 
-    name: 'React Query', 
-    category: 'frontend', 
-    iconKey: 'reactquery', 
-    color: '#FF4154', 
-    proficiency: 86, 
-    experienceYears: '3 yrs', 
-    description: 'TanStack Query, cache invalidation, optimistic updates, infinite lists', 
-    funFact: 'Stale-while-revalidate caching serves cached data instantly, then silently swaps in fresh responses.'
-  },
-  { 
-    name: 'React Flow', 
-    category: 'frontend', 
-    iconKey: 'reactflow', 
-    color: '#FF0072', 
-    proficiency: 85, 
-    experienceYears: '1.5 yrs', 
-    description: 'Node-graph editors, custom nodes & edges, visual conversation flows', 
-    funFact: 'Powers visual flow builders where thousands of nodes stay interactive through viewport-based rendering.'
-  },
-  { 
-    name: 'React Konva', 
-    category: 'frontend', 
-    iconKey: 'reactkonva', 
-    color: '#00B4D8', 
-    proficiency: 84, 
-    experienceYears: '1.5 yrs', 
-    description: 'HTML5 canvas rendering, document editors, shapes & transforms', 
-    funFact: 'Declarative React bindings over the Konva 2D canvas keep pixel-level drawing in sync with component state.'
-  },
-  { 
-    name: 'Docker', 
-    category: 'devops', 
-    iconKey: 'docker', 
-    color: '#2496ED', 
-    proficiency: 78, 
-    experienceYears: '2 yrs', 
-    description: 'Containers, Dockerfile, Compose, reproducible dev environments', 
-    funFact: 'A single Dockerfile removes "works on my machine" by shipping the exact OS environment with the app.'
-  },
+  { name: 'React', iconKey: 'react', group: 'Languages & Frameworks' },
+  { name: 'Next.js', iconKey: 'nextjs', group: 'Languages & Frameworks' },
+  { name: 'TypeScript', iconKey: 'typescript', group: 'Languages & Frameworks' },
+  { name: 'JavaScript (ES6+)', iconKey: 'javascript', group: 'Languages & Frameworks' },
+  { name: 'Node.js', iconKey: 'nodejs', group: 'Languages & Frameworks' },
+  { name: 'Express.js', iconKey: 'nodejs', group: 'Languages & Frameworks' },
+
+  { name: 'Redux Toolkit', iconKey: 'redux', group: 'State & Data' },
+  { name: 'React Query', iconKey: 'reactquery', group: 'State & Data' },
+  { name: 'GraphQL', iconKey: 'graphql', group: 'State & Data' },
+  { name: 'Apollo Client', iconKey: 'graphql', group: 'State & Data' },
+  { name: 'REST APIs', iconKey: 'rest', group: 'State & Data' },
+  { name: 'WebSockets (Socket.IO)', iconKey: 'socket', group: 'State & Data' },
+
+  { name: 'React Flow', iconKey: 'reactflow', group: 'Interactive UI' },
+  { name: 'React Konva', iconKey: 'reactkonva', group: 'Interactive UI' },
+  { name: 'Slate', iconKey: 'slate', group: 'Interactive UI' },
+  { name: 'dnd-kit', iconKey: 'dndkit', group: 'Interactive UI' },
+
+  { name: 'Tailwind CSS', iconKey: 'tailwind', group: 'Styling' },
+  { name: 'Material-UI', iconKey: 'mui', group: 'Styling' },
+  { name: 'CSS / Sass', iconKey: 'sass', group: 'Styling' },
+
+  { name: 'Playwright', iconKey: 'playwright', group: 'Testing & Tooling' },
+  { name: 'Git', iconKey: 'git', group: 'Testing & Tooling' },
+  { name: 'Docker', iconKey: 'docker', group: 'Testing & Tooling' },
+  { name: 'Vite', iconKey: 'vite', group: 'Testing & Tooling' },
 ];
 
-export const initialProjects: Project[] = [
-  // {
-  //   id: 'nexus-ecommerce',
-  //   title: 'NEXUS E-COMMERCE & LUXURY STORE',
-  //   tagline: 'High-performance fashion & gear marketplace with instant filters, cart drawer, and responsive checkout.',
-  //   description: 'A cutting-edge eCommerce platform built with React, Tailwind CSS, and Stripe checkout simulation. Features instant keyword search, multi-attribute filtering, persistent cart state with local storage, and slick responsive micro-interactions.',
-  //   longDescription: 'Nexus is a full-featured online marketplace designed to provide a frictionless shopping experience with lightning-fast page loads under 800ms. It features custom-built image carousels, responsive slide-out cart drawers, dynamic price calculations with coupon logic, and dark/light adaptive theming.',
-  //   category: 'React / Next.js',
-  //   featured: true,
-  //   image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
-  //   techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Zustand', 'Motion'],
-  //   liveUrl: 'https://nexus-store-demo.vercel.app',
-  //   githubUrl: 'https://github.com/alifsakib/nexus-ecommerce',
-  //   highlights: ['99/100 Lighthouse Performance', 'Sub-second search indexing', 'Zero-layout-shift UI'],
-  //   keyFeatures: [
-  //     'Interactive Product Showcase with zoom view & color swatches',
-  //     'Global Zustand Cart store with badge counters and persistent checkout',
-  //     'Filter by category, price range, and in-stock availability',
-  //     'Optimized image loading with blur-up placeholders'
-  //   ],
-  //   architectureNotes: 'Modular component architecture with decoupled state stores and memoized subtrees for 60fps scrolling performance.',
-  //   interactiveDemoId: 'ecommerce'
-  // },
+/** Logos shown in the scrolling strip under the hero (only ones with a real icon). */
+export const marqueeTech = [
+  'react', 'nextjs', 'typescript', 'javascript', 'tailwind', 'redux', 'reactquery',
+  'graphql', 'reactflow', 'reactkonva', 'nodejs', 'mui', 'vite', 'git', 'docker',
+];
+
+export const projects: Project[] = [
   {
-    id: "docucanvas-studio",
-    title: "DOCUCANVAS",
-    tagline:
-      "Full-featured document studio with multi-page vector annotations, interactive form builder, visual split-screen diffing, and signature pad.",
+    id: 'docucanvas',
+    title: 'DocuCanvas',
+    tagline: 'A document studio for marking up, comparing and signing multi-page documents.',
     description:
-      "A high-performance web document studio and markup canvas built with React, TypeScript, and Tailwind CSS. Features multi-page vector drafting, interactive form design & fill modes, split-screen visual diff comparisons, threaded review pins, and client-side vector PDF compilation.",
-    longDescription:
-      "DocuCanvas is an end-to-end document review and form-building studio engineered for complex workflows. It includes a sub-pixel precision coordinate canvas with multi-page management, freehand drawing with smooth SVG path interpolations, geometric shapes, dimensional measurement tools, a digital signature pad with calligraphy fonts, visual document diffing with overlay sliders, and client-side high-resolution PDF/image exports.",
-    category: "React / Canvas",
-    featured: true,
+      'Multi-page annotation canvas with drawing and shape tools, a form builder with fill-and-sign mode, split-screen visual diffing and PDF export, all running in the browser.',
+    category: 'Canvas',
     image: docucanvasShot,
-    techStack: [
-      "React 19",
-      "TypeScript",
-      "Tailwind CSS",
-      "jsPDF",
-      "Canvas Confetti",
-      "Lucide Icons",
-    ],
-    liveUrl: "https://docucanvas-demo.vercel.app",
-    githubUrl: "https://github.com/alifsakib/docucanvas",
-    highlights: [
-      "Sub-pixel coordinate transformation system",
-      "Interactive vector selection, rotation & endpoint handles",
-      "Real-time split-screen visual diff & change detection",
-      "Client-side vector PDF & structured JSON export",
-    ],
+    techStack: ['React 19', 'TypeScript', 'Tailwind CSS', 'jsPDF'],
+    liveUrl: 'https://docu-canvas-zeta.vercel.app',
+    githubUrl: 'https://github.com/AlifSakib/DocuCanvas',
     keyFeatures: [
-      "Vector markup suite: Pen, highlighter, shapes, connector lines, arrows, and measurement tools",
-      "Form builder & Fill-and-Sign mode with validation and touch-enabled signature pad",
-      "Multi-page canvas stage with rulers, zoom presets (50%-200%), and search indexing",
-      "Threaded review comments and in-object floating action toolbar (delete, duplicate)",
+      'Markup tools: pen, highlighter, shapes, arrows, connectors and measurements',
+      'Form builder with a fill-and-sign mode and a touch-friendly signature pad',
+      'Split-screen comparison with an overlay slider to spot changes',
+      'Threaded review comments pinned to the document',
+      'Client-side PDF and JSON export',
     ],
     architectureNotes:
-      "Built on a decoupled vector layer model with pure SVG geometry pipelines, event-driven state undo/redo stacks, and client-side jsPDF rendering.",
-    interactiveDemoId: "docucanvas",
+      'Annotations live in a separate vector layer with their own undo/redo history, so the document and the markup can change independently.',
+    interactiveDemoId: 'docucanvas',
   },
-  // {
-  //   id: "flow-builder-refactor",
-  //   title: "FLOWCRAFT: CONVERSATION FLOW BUILDER & BUG AUDIT",
-  //   tagline:
-  //     "Visual graph-based flow builder engineered with React Flow & GraphQL, slashing UI render latency by 20% with zero regression state isolation.",
-  //   description:
-  //     "A complex node-graph conversational automation builder built with React Flow, TypeScript, and GraphQL. Re-architected to resolve critical state desynchronization bugs, render bottlenecks in massive multi-branch trees, and complex nested condition logic with strict regression testing.",
-  //   longDescription:
-  //     "FlowCraft solves the scalability hurdles of visual node graphs. Rebuilt on top of React Flow with custom node hooks, debounced schema validation, memoized edge renderers, and Apollo GraphQL caching. Successfully eliminated recurring UI memory leaks and reduced rendering latency by 20% on complex conversation flows.",
-  //   category: "UI / Tools",
-  //   featured: true,
-  //   image:
-  //     "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-  //   techStack: [
-  //     "React Flow",
-  //     "React 19",
-  //     "TypeScript",
-  //     "GraphQL",
-  //     "Apollo Client",
-  //     "Tailwind CSS",
-  //     "Jest"
-  //   ],
-  //   liveUrl: "https://github.com/alifsakib",
-  //   githubUrl: "https://github.com/alifsakib",
-  //   highlights: [
-  //     "20% UI render latency reduction on large graph workflows",
-  //     "Zero-regression bug isolation with targeted integration testing",
-  //     "Custom node validation engine with dynamic schema inference",
-  //     "Comprehensive technical architecture documentation and ADRs"
-  //   ],
-  //   keyFeatures: [
-  //     "Visual drag-and-drop conversational node tree editor",
-  //     "GraphQL query optimization with optimistic UI updates",
-  //     "Automated test suites catching edge-case branching errors",
-  //     "In-depth technical guide on state reconciliation in graph UIs"
-  //   ],
-  //   architectureNotes:
-  //     "Decoupled graph coordinate math from React component render tree using selective zustand subscriptions, eliminating cascading parent-child re-renders."
-  // },
   {
-    id: "pulse-analytics",
-    title: "PULSE ANALYTICS & SAAS DASHBOARD",
-    tagline:
-      "Real-time telemetry and revenue intelligence dashboard with interactive metrics visualizers.",
+    id: 'pulse-analytics',
+    title: 'Pulse Analytics',
+    tagline: 'A SaaS dashboard for tracking live metrics, retention and revenue in one place.',
     description:
-      "A real-time SaaS intelligence dashboard that helps teams track live metrics, user retention, and financial growth in a unified command center. Developed with interactive data visualizations and responsive layouts, featuring custom charts, conversion funnels, and live growth simulations.",
-    longDescription:
-      "Pulse consolidates distributed cloud metrics into an intuitive command center. It includes real-time telemetry streaming simulation, custom time-range comparators, drag-to-reorder widget grids, and CSV data export capabilities.",
-    category: "React / Next.js",
-    featured: true,
+      'Interactive charts, conversion funnels and a live transaction feed, with time-range comparison and a responsive layout that works from phone to wide screen.',
+    category: 'Dashboard',
     image: pulseShot,
-    techStack: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Recharts"],
-    liveUrl: "https://pulse-analytics-lyart.vercel.app/",
-    githubUrl: "https://github.com/AlifSakib/pulse-analytics",
-    highlights: [
-      "Live chart tooltips & time slicing",
-      "Adaptive dark/light theme",
-      "Export to PDF/CSV",
-    ],
+    techStack: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Recharts'],
+    liveUrl: 'https://pulse-analytics-lyart.vercel.app',
+    githubUrl: 'https://github.com/AlifSakib/pulse-analytics',
     keyFeatures: [
-      "Interactive Metric cards with weekly percentage deltas",
-      "Multi-series Revenue & Conversion rate area graphs",
-      "Real-time transaction feed with status filters",
-      "System health and active session monitoring",
+      'Metric cards with week-over-week change',
+      'Revenue and conversion area charts with time slicing',
+      'Live transaction feed with status filters',
+      'CSV export and dark / light themes',
     ],
-    architectureNotes:
-      "Utilizes React memoization and debounced resize handlers to smoothly render multi-thousand data point series.",
-    interactiveDemoId: "analytics",
+    architectureNotes: 'Chart data is memoized and resize handling is debounced so large series stay smooth.',
+    interactiveDemoId: 'analytics',
   },
   {
-    id: "cocreate-kanban",
-    title: "COCREATE WORKFLOW & KANBAN SUITE",
-    tagline:
-      "Modern project management board with drag-and-drop tasks, tags, priority queues, and sprint tracking.",
+    id: 'gift-genie',
+    title: 'GiftGenie',
+    tagline: 'AI gift recommendations matched to the occasion, the person and the budget.',
     description:
-      "A productivity suite engineered for agile developer teams. Supports drag-and-drop column transitions, markdown card descriptions, custom tags, subtask checklists, and time tracking.",
-    longDescription:
-      "CoCreate solves team coordination friction with an ultra-responsive drag-and-drop board interface. Cards support rich rich-text notes, checklist progress bars, estimated vs actual hours, and keyboard shortcuts for rapid backlog organization.",
-    category: "UI / Tools",
-    featured: true,
-    image: kanbanShot,
-    techStack: [
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "Motion",
-      "LocalPersistence",
-    ],
-    liveUrl: "https://docu-canvas-zeta.vercel.app/",
-    githubUrl: "https://github.com/AlifSakib/DocuCanvas",
-    highlights: [
-      "60fps smooth drag animations",
-      "Local-first instant storage",
-      "Full keyboard navigation (a11y)",
-    ],
-    keyFeatures: [
-      "Custom columns (Backlog, In Progress, Code Review, Done)",
-      "Subtask checklist with visual completion progress",
-      "Priority badges (Urgent, High, Medium, Low) and assignee tags",
-      "One-click card duplication and quick archive",
-    ],
-    architectureNotes:
-      "Custom state engine utilizing optimistic state updates with immutable reducer patterns.",
-    interactiveDemoId: "kanban",
-  },
-  {
-    id: "gift-genie-ai",
-    title: "GIFTGENIE",
-    tagline:
-      "AI-powered personalized gift intelligence platform with multi-tiered budget algorithms, local affiliate integrations, and curated hampers.",
-    description:
-      "A full-stack recommendation engine that eliminates gift-buying decision fatigue for cultural and personal milestones (Weddings, Eid, Anniversaries, Birthdays). Features dual-currency localization (BDT ৳ / USD $), Gemini natural language understanding, real-time affiliate price mapping, and interactive greeting card synthesis.",
-    longDescription:
-      "GiftGenie combines contextual multi-attribute filtering (occasion, relationship hierarchy, age bracket, recipient passions) with Google Gemini AI for instant semantic matching. Engineered with high-converting monetization zones—including Google AdSense placeholders, direct e-commerce affiliate routing (Daraz BD, Rokomari, Star Tech, Shajgoj, Amazon), and a zero-friction WhatsApp direct-order workflow for curated gift hampers.",
-    category: "AI",
-    featured: true,
+      'Uses Google Gemini to suggest gifts for weddings, Eid, birthdays and more, with budget tiers in BDT and USD, links to local shops and a WhatsApp ordering flow for gift hampers.',
+    category: 'AI',
     image: giftShot,
-    techStack: [
-      "React.js",
-      "TypeScript",
-      "Google Gemini API",
-    ],
+    techStack: ['React', 'TypeScript', 'Google Gemini API'],
+    liveUrl: 'https://giftgenie-liard.vercel.app',
+    githubUrl: 'https://github.com/AlifSakib/giftgenie',
     keyFeatures: [
-      "Semantic AI gift recommendation with Google Gemini",
-      "Multi-tiered budget matching (BDT ৳ / USD $)",
-      "Direct WhatsApp hamper order engine with affiliate routing",
+      'Gemini-powered suggestions from occasion, relationship, age and interests',
+      'Budget tiers with BDT ৳ / USD $ conversion',
+      'Greeting card generator',
+      'One-tap WhatsApp ordering for curated hampers',
     ],
-    liveUrl: "https://giftgenie-liard.vercel.app/",
-    githubUrl: "https://github.com/AlifSakib/giftgenie",
-    highlights: [
-      "Gemini-powered semantic recommendation & greeting card generator",
-      "Multi-currency conversion & budget tier matching (BDT ৳ / USD $)",
-      "Direct WhatsApp hamper order engine with built-in affiliate link routing",
-      "Interactive creator monetization & revenue projection simulator",
-    ],
-    interactiveDemoId: "gift-genie",
+    interactiveDemoId: 'gift-genie',
   },
-  // {
-  //   id: 'devlens-sandbox',
-  //   title: 'DEVLENS CODE PLAYGROUND & SNIPPET TESTER',
-  //   tagline: 'In-browser interactive frontend playground with live HTML, CSS, and JavaScript rendering.',
-  //   description: 'A developer utility for rapid UI prototyping, experimenting with CSS keyframes, and generating embeddable code snippets with syntax highlighting and exportable iframe sandboxes.',
-  //   longDescription: 'DevLens delivers a distraction-free sandbox for front-end engineers to test React components, layout algorithms, and SVG animations without setting up a local bundler.',
-  //   category: 'UI / Tools',
-  //   featured: false,
-  //   image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
-  //   techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Web Workers', 'Prism.js'],
-  //   liveUrl: 'https://devlens-playground.vercel.app',
-  //   githubUrl: 'https://github.com/alifsakib/devlens-code-sandbox',
-  //   highlights: ['Zero-latency live compilation', 'Console output capture', 'Export to CodeSandbox/Zip'],
-  //   keyFeatures: [
-  //     'Dual-pane code editor and live responsive preview stage',
-  //     'Pre-loaded templates (Tailwind Hero, Glassmorphism, Morphing Blobs)',
-  //     'Integrated dev console capturing errors and logs',
-  //     'HTML/CSS/JS beautifier and copyable links'
-  //   ],
-  //   architectureNotes: 'Sandboxed iframe isolation preventing main-thread blocking and script bleed.',
-  //   interactiveDemoId: 'code-sandbox'
-  // },
   {
-    id: "aura-weather",
-    title: "AURA GLOBAL WEATHER & AIR QUALITY HUB",
-    tagline:
-      "Hyper-local weather forecasts with animated meteorological radar and UV/air quality indices.",
+    id: 'cocreate-kanban',
+    title: 'CoCreate Kanban',
+    tagline: 'A drag-and-drop board for planning and tracking team work.',
     description:
-      "A weather visualization application combining OpenWeatherMap data with intuitive vector charts. Features geolocation lookups, 7-day hourly forecasts, and air pollution alerts.",
-    longDescription:
-      "Aura brings clean Scandinavian design principles to weather forecasting. It features dynamic background atmospheric gradients matching current weather conditions, interactive wind speed gauges, and hourly precipitation probability curves.",
-    category: "Full Stack",
-    featured: false,
-    image: auraShot,
-    techStack: ["React", "TypeScript", "Tailwind CSS", "Chart.js", "REST API"],
-    liveUrl: "https://favicon.io/emoji-favicons/cloud-with-lightning-and-rain",
-    githubUrl:
-      "https://github.com/AlifSakib/Aura-Global-Weather-Air-Quality-Hub",
-    highlights: [
-      "Dynamic atmospheric shaders",
-      "Air Quality AQI breakdowns",
-      "Offline caching with ServiceWorkers",
-    ],
+      'Kanban board with smooth drag-and-drop between columns, priority and assignee tags, subtask checklists and time estimates, saved locally so nothing is lost on refresh.',
+    category: 'Productivity',
+    image: kanbanShot,
+    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Motion'],
+    liveUrl: 'https://cocreate-workflow-kanban-suite.vercel.app',
+    githubUrl: 'https://github.com/AlifSakib/COCREATE-WORKFLOW-KANBAN-SUITE',
     keyFeatures: [
-      "Search across 200,000+ global cities with auto-complete",
-      "Hourly temperature trajectory line charts",
-      "Detailed metrics: Humidity, Dew point, UV Index, Wind gusts",
-      "One-tap Celsius / Fahrenheit toggle",
+      'Backlog, In Progress, Review and Done columns',
+      'Subtask checklists with progress bars',
+      'Priority badges and assignee tags',
+      'Quick duplicate and archive actions',
     ],
-    architectureNotes:
-      "Custom caching layer to prevent duplicate API requests and handle network degradation gracefully.",
-    interactiveDemoId: "weather",
+    architectureNotes: 'Board state is handled by an immutable reducer with optimistic updates and local persistence.',
+    interactiveDemoId: 'kanban',
+  },
+  {
+    id: 'aura-weather',
+    title: 'Aura Weather',
+    tagline: 'Weather and air-quality forecasts with a calm, clean interface.',
+    description:
+      'City search, hourly and 7-day forecasts, air quality, UV and wind details, with backgrounds that change with the weather.',
+    category: 'API App',
+    image: auraShot,
+    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Chart.js', 'REST API'],
+    liveUrl: 'https://aura-global-weather-air-quality-hub.vercel.app',
+    githubUrl: 'https://github.com/AlifSakib/Aura-Global-Weather-Air-Quality-Hub',
+    keyFeatures: [
+      'City search with autocomplete',
+      'Hourly temperature chart and 7-day forecast',
+      'Humidity, dew point, UV index and wind gusts',
+      'Celsius / Fahrenheit toggle',
+    ],
+    architectureNotes: 'A small caching layer avoids duplicate API requests and handles slow networks gracefully.',
+    interactiveDemoId: 'weather',
   },
 ];
 
-export const experiencesList: Experience[] = [
+export const experiences: Experience[] = [
   {
-    id: 'exp-1',
+    id: 'red-it',
     role: 'Frontend Developer',
     company: 'The Red IT',
     location: 'Dhaka, Bangladesh',
-    period: 'June 2025 - Present',
+    period: 'Jun 2025 – Present',
     type: 'Full-time',
-    description: 'Building interactive UI features and graph visual flows for a multi-channel messaging platform, from API integration through automated testing and documentation.',
+    summary: 'Multi-channel messaging platform',
     bullets: [
-      'Developed interactive user interface features and graph visual flows for a multi-channel messaging platform.',
-      'Connected and managed data communication using GraphQL and REST APIs.',
-      'Built rich text editing experiences using React Slate.',
-      'Wrote automated tests with Playwright to catch bugs early and keep the app stable.',
-      'Used Claude Code and custom Claude skills to speed up development and handle code refactoring.',
-      'Resolved UI issues, fixed daily bugs, and wrote clear documentation for the team.'
+      'Build interactive UI features and visual graph flows for a multi-channel messaging platform.',
+      'Connect and manage data with GraphQL and REST APIs.',
+      'Built rich text editing experiences with Slate.',
+      'Write Playwright end-to-end tests to catch regressions early.',
+      'Use Claude Code and custom Claude skills to speed up development and refactoring.',
+      'Fix UI issues and write clear documentation for the team.',
     ],
-    tech: ['React', 'Next.js', 'TypeScript', 'GraphQL', 'REST APIs', 'React Slate', 'Playwright']
+    tech: ['React', 'Next.js', 'TypeScript', 'React Flow', 'GraphQL', 'Slate', 'Playwright'],
   },
   {
-    id: 'exp-2',
+    id: 'fairpattern',
     role: 'Frontend Developer',
     company: 'FairPattern',
     location: 'Dhaka, Bangladesh',
-    period: 'June 2024 - June 2025',
+    period: 'Jun 2024 – Jun 2025',
     type: 'Full-time',
-    description: 'Delivered document management tooling — editors, viewers and form builders — for non-technical users, backed by a modern typed state layer.',
+    summary: 'Document management system',
     bullets: [
-      'Built a React Konva document editor and split-screen viewer to unify user workflows.',
-      'Designed a TypeScript-based dynamic form and query builder for non-technical users.',
-      'Migrated app state to Redux Toolkit and React Query for streamlined data handling.'
+      'Built a React Konva document editor and a split-screen viewer to unify user workflows.',
+      'Designed a TypeScript dynamic form and query builder for non-technical users.',
+      'Migrated app state to Redux Toolkit and React Query for simpler data handling.',
     ],
-    tech: ['React', 'TypeScript', 'React Konva', 'Redux Toolkit', 'React Query', 'Tailwind CSS']
+    tech: ['React', 'TypeScript', 'React Konva', 'Redux Toolkit', 'React Query'],
   },
   {
-    id: 'exp-3',
+    id: 'sundarban',
     role: 'Frontend Developer',
-    company: 'Sundarban Courier Service (Pvt.) Ltd.',
+    company: 'Sundarban Courier Service',
     location: 'Dhaka, Bangladesh',
-    period: 'November 2023 - June 2024',
+    period: 'Nov 2023 – Jun 2024',
     type: 'Full-time',
-    description: 'Shipped real-time parcel tracking and a Next.js operations dashboard for one of the country\'s largest courier networks.',
+    summary: 'Courier booking & tracking',
     bullets: [
-      'Implemented real-time parcel tracking using WebSockets and Apollo GraphQL.',
-      'Developed a Next.js interactive dashboard featuring bulk parcel uploads.',
-      'Collaborated on API contracts to synchronize booking and tracking data.'
+      'Implemented real-time parcel tracking with WebSockets and Apollo GraphQL.',
+      'Developed a Next.js dashboard with bulk parcel uploads.',
+      'Worked with the backend team on API contracts for booking and tracking data.',
     ],
-    tech: ['Next.js', 'React', 'Apollo GraphQL', 'Socket.IO', 'REST APIs', 'Material-UI']
+    tech: ['Next.js', 'Apollo GraphQL', 'Socket.IO', 'Material-UI'],
   },
   {
-    id: 'exp-4',
+    id: 'deshifarmer',
     role: 'Frontend Developer',
     company: 'Deshifarmer',
     location: 'Dhaka, Bangladesh',
-    period: 'February 2023 - November 2023',
+    period: 'Feb 2023 – Nov 2023',
     type: 'Full-time',
-    description: 'Built reusable admin and e-commerce interfaces with agricultural data visualization for farmers and operations teams.',
+    summary: 'Agri-tech admin & e-commerce',
     bullets: [
-      'Built reusable React.js and Next.js components for admin and e-commerce workflows.',
-      'Implemented map and chart visualizations to display agricultural data trends.',
-      'Optimized state management and reduced re-renders using Redux and custom hooks.'
+      'Built reusable React and Next.js components for admin and e-commerce workflows.',
+      'Implemented map and chart visualizations of agricultural data trends.',
+      'Reduced unnecessary re-renders with Redux and custom hooks.',
     ],
-    tech: ['React', 'Next.js', 'Redux', 'Custom Hooks', 'Charts & Maps', 'REST APIs']
-  }
+    tech: ['React', 'Next.js', 'Redux', 'Charts & Maps'],
+  },
 ];
 
-export const educationList: Education[] = [
+/** The most interesting things I've built at work (company code is private, so these are described, not shown). */
+export const workHighlights: WorkHighlight[] = [
   {
-    degree: 'Bachelor of Science in Computer Science',
+    id: 'flow-builder',
+    visual: 'flow',
+    company: 'The Red IT',
+    title: 'Visual flow builder',
+    description:
+      'A node-based editor where users create flows for different tasks on a multi-channel messaging platform, by connecting steps on a canvas instead of writing code.',
+    points: [
+      'Built the flow canvas with React Flow',
+      'Flows load and save through GraphQL and REST APIs',
+    ],
+    tags: ['React Flow', 'TypeScript', 'GraphQL'],
+  },
+  {
+    id: 'document-editor',
+    visual: 'document',
+    company: 'FairPattern',
+    title: 'Document annotation editor',
+    description:
+      'A canvas-based editor for annotating and editing documents, with a split-screen viewer so users can review and work on documents side by side.',
+    points: [
+      'Built the annotation and editing canvas with React Konva',
+      'Added a split-screen viewer to bring separate workflows into one place',
+    ],
+    tags: ['React Konva', 'TypeScript', 'Redux Toolkit'],
+  },
+  {
+    id: 'parcel-tracking',
+    visual: 'tracking',
+    company: 'Sundarban Courier Service',
+    title: 'Real-time parcel tracking',
+    description:
+      'Live parcel status updates for a courier network, plus a Next.js dashboard for booking and bulk parcel uploads.',
+    points: [
+      'Pushed tracking updates to the UI over WebSockets with Apollo GraphQL',
+      'Agreed API contracts with the backend team for booking and tracking data',
+    ],
+    tags: ['Next.js', 'WebSockets', 'Apollo GraphQL'],
+  },
+];
+
+export const education: Education[] = [
+  {
+    degree: 'B.Sc. in Computer Science',
     institution: 'Bangladesh University of Business & Technology (BUBT)',
-    period: '2017 - 2021',
-    location: 'Dhaka, Bangladesh',
-    honors: 'Graduated with First Class Honors',
-    relevantCoursework: [
-      'Data Structures & Algorithms',
-      'Web Architecture & Distributed Systems',
-      'Sentiment Analysis & Natural Language Processing',
-      'Database Systems & Software Engineering'
-    ]
-  }
+    period: '2017 – 2021',
+    honors: 'First Class Honors',
+  },
 ];
 
-export const certificationsList: Certification[] = [
-  {
-    name: 'Meta Front-End Developer Professional Certificate',
-    issuer: 'Meta / Coursera',
-    date: '2023',
-    credentialId: 'META-FE-994821',
-    verifyUrl: 'https://coursera.org/verify/professional-cert/meta-frontend'
-  },
-  {
-    name: 'Crash Course on Python by GOOGLE',
-    issuer: 'Google / Coursera',
-    date: '2023',
-    credentialId: 'N5GD84UQ9MC2',
-    verifyUrl: 'https://coursera.org/share/09a4df165e4acc34651c909154bc2777'
-  },
+export const certifications: Certification[] = [
   {
     name: 'Front-End System Design',
-    issuer: 'Master.dev',
-    date: 'Aug 2026',
-    credentialId: 'a101d1ca2e-gkuyfreSHY'
-  }
-];
-
-export const servicesList: FreelanceService[] = [
-  {
-    id: 'frontend-engineering',
-    badge: 'Custom React & Next.js Web Apps',
-    shortBadge: 'React & Next.js',
-    title: 'Custom React & Next.js Web Development',
-    tagline: 'High-performance, accessible web applications engineered for speed, conversion, and complex interactive workflows.',
-    description: 'Transform your product vision into lightning-fast, production-ready web interfaces. From sub-second Next.js SSR apps to interactive canvas suites (React Konva / React Flow) and real-time WebSocket dashboards with solid API integration.',
-    deliverables: [
-      'Next.js (App Router, SSR/SSG, Server Components) & SEO-optimized rendering',
-      'Complex interactive UI: Vector canvas tools, visual builders, and drag-and-drop',
-      'Real-time dashboards powered by WebSockets (Socket.IO) & Apollo GraphQL',
-      'State architecture using Redux Toolkit / Zustand with zero-layout-shift UI',
-      'Lighthouse Performance 95+ and strict TypeScript type safety'
-    ],
-    technologies: ['React 19', 'Next.js', 'TypeScript', 'Tailwind CSS', 'GraphQL', 'WebSockets', 'Redux / Zustand'],
-    icon: 'code',
-    ctaText: 'Hire for Frontend'
+    issuer: 'Frontend Masters',
+    date: '2026',
+    verifyUrl: 'https://static.frontendmasters.com/ud/c/a101d1ca2e/gkuyfreSHY/frontend-system-design-masterdev.pdf',
   },
   {
-    id: 'bug-fixing-refactor',
-    badge: 'UI Bug Fixing & Performance Audits',
-    shortBadge: 'Bug Fixing & Audits',
-    title: 'Rapid Bug Diagnostics, Code Review & Refactoring',
-    tagline: 'Tackle stubborn frontend bugs, eliminate render lag, and stabilize production codebases.',
-    description: 'Got tricky rendering regressions, hydration mismatches, broken responsive layouts, or state sync headaches? I dive straight into complex codebases to isolate root causes, fix edge-case bugs, refactor messy components, and write automated test suites.',
-    deliverables: [
-      'Rapid root-cause diagnosis of UI regressions, hydration bugs, and race conditions',
-      'Component refactoring to slash render latency by 20%+ and prevent memory leaks',
-      'Cross-browser and responsive layout bug fixes (Safari/iOS/Chrome/Firefox)',
-      'State synchronization & async data handling debugging (Redux / React Query)',
-      'Targeted unit & integration test coverage (Jest / Vitest) to lock in stability'
-    ],
-    technologies: ['React DevTools', 'TypeScript', 'Jest / Vitest', 'React Query', 'Redux Toolkit', 'Chrome Profiler'],
-    icon: 'bug',
-    ctaText: 'Request Bug Fix / Audit'
+    name: 'Crash Course on Python',
+    issuer: 'Google / Coursera',
+    date: '2023',
+    verifyUrl: 'https://coursera.org/share/09a4df165e4acc34651c909154bc2777',
   },
   {
-    id: 'interactive-ui-motion',
-    badge: 'Interactive UI & Motion Design',
-    shortBadge: 'Interactive UI & Motion',
-    title: 'Interactive UI Engineering, Micro-Interactions & Fluid Animations',
-    tagline: 'Bring static designs to life with silky-smooth 60fps animations, intuitive micro-interactions, and pixel-perfect Figma translation.',
-    description: 'Transform static designs into engaging, living digital products. I build fluid hover & scroll micro-interactions (Framer Motion / CSS), rich interactive components (drag-and-drop builders, visual canvas tools), and accessible design systems that elevate user engagement.',
-    deliverables: [
-      'Pixel-perfect Figma-to-React translation with strict design token & spacing fidelity',
-      'Fluid 60fps scroll, hover & gesture micro-interactions powered by Framer Motion',
-      'Interactive UI components: visual workflow builders, drag-and-drop, and canvas tools',
-      'Custom design systems, dark/light themes, and reusable component libraries (Tailwind CSS)',
-      'Hardware-accelerated rendering with zero layout shift (CLS 0) and WCAG AA accessibility'
-    ],
-    technologies: ['Framer Motion', 'React 19', 'Tailwind CSS', 'Figma to Code', 'CSS Animations', 'Micro-Interactions', 'TypeScript'],
-    icon: 'sparkles',
-    ctaText: 'Build Interactive UI'
-  }
+    name: 'Data Analysis with Python: Zero to Pandas',
+    issuer: 'Jovian',
+    date: '2021',
+    verifyUrl: 'https://jovian.com/certificate/MFQTINRSGM',
+  },
 ];
 
-
+export { default as resumeUrl } from '../../assets/resume/MD. SAKIB HOSSAIN ALIF - Frontend Developer CV.pdf';

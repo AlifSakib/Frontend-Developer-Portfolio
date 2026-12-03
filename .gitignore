@@ -1,8 +1,14 @@
 node_modules/
 build/
 dist/
+dist-ssr/
 coverage/
 .DS_Store
 *.log
 .env*
 !.env.example
+
+# Local-only files (not part of the portfolio)
+smuct_result_checker.py
+requirements.txt
+.freebuff/
