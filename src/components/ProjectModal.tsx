@@ -1,7 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import { X, ArrowUpRight, Github, CheckCircle2, Play, LayoutGrid } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import type { Project } from '../types';
+import { projects } from '../data/portfolioData';
+import { trackEvent } from '../utils/analytics';
+import { buttonStyles, linkStyle } from './ui';
 import { AnalyticsDemo } from './demos/AnalyticsDemo';
 import { KanbanDemo } from './demos/KanbanDemo';
 import { WeatherDemo } from './demos/WeatherDemo';
@@ -11,6 +13,7 @@ import { GiftGenieDemo } from './demos/GiftGenieDemo';
 interface ProjectModalProps {
   project: Project;
   onClose: () => void;
+  onSelectProject: (project: Project) => void;
 }
 
 const DEMOS: Record<NonNullable<Project['interactiveDemoId']>, React.FC> = {
@@ -21,170 +24,149 @@ const DEMOS: Record<NonNullable<Project['interactiveDemoId']>, React.FC> = {
   'gift-genie': GiftGenieDemo,
 };
 
-export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
-  const [tab, setTab] = useState<'overview' | 'demo'>('overview');
-  const dialogRef = useRef<HTMLDivElement>(null);
+type Tab = 'overview' | 'demo';
+
+export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose, onSelectProject }) => {
+  const [tab, setTab] = useState<Tab>('overview');
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const Demo = project.interactiveDemoId ? DEMOS[project.interactiveDemoId] : null;
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
 
-  // Close on Escape, lock page scroll, keep focus inside the dialog
+  // The native dialog handles focus trapping and Escape. Layout effect: it must close before
+  // React removes it from the page, or the browser can't return focus to the opener.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
   useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialogRef.current?.focus();
+    setTab('overview');
+    scrollRef.current?.scrollTo(0, 0);
+  }, [project]);
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-      previouslyFocused?.focus();
-    };
-  }, [onClose]);
-
-  const tabClass = (active: boolean) =>
-    `inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
-      active
-        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-        : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800'
-    }`;
+  const tabButton = (id: Tab, label: string) => (
+    <button
+      type="button"
+      role="tab"
+      id={`tab-${id}`}
+      aria-selected={tab === id}
+      aria-controls="project-panel"
+      tabIndex={tab === id ? 0 : -1}
+      onClick={() => setTab(id)}
+      className={`-mb-px border-b-3 px-1 pt-1 pb-2.5 font-semibold transition-colors ${tab === id ? 'border-pen' : 'border-transparent text-muted hover:text-ink'}`}
+    >
+      {label}
+    </button>
+  );
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="project-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={() => dialogRef.current && !dialogRef.current.open && onClose()}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="drawer-in m-auto h-dvh max-h-none w-full max-w-none overflow-hidden bg-page p-0 text-ink sm:h-[min(56rem,92dvh)] sm:w-[min(64rem,calc(100vw-3rem))] sm:rounded-xl"
     >
-      <motion.div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-modal-title"
-        tabIndex={-1}
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.21, 0.47, 0.32, 0.98] }}
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl bg-white text-zinc-700 shadow-2xl outline-none sm:rounded-3xl dark:bg-zinc-900 dark:text-zinc-300"
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-800">
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase dark:text-brand-400">{project.category}</p>
-            <h3 id="project-modal-title" className="mt-1 text-2xl font-extrabold text-zinc-900 dark:text-white">
+      <div className="flex h-full flex-col">
+        <div className="border-b border-line px-5 pt-4 sm:px-8 sm:pt-6">
+          <div className="flex items-start justify-between gap-4">
+            <h2 id="project-modal-title" className="text-3xl font-bold tracking-tight">
               {project.title}
-            </h3>
+            </h2>
+            <button type="button" onClick={onClose} className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted hover:bg-canvas hover:text-ink" aria-label="Close">
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-full p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
-            aria-label="Close"
+          <div
+            className="mt-3 flex gap-6"
+            role="tablist"
+            aria-label={project.title}
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+              const other: Tab = tab === 'overview' ? 'demo' : 'overview';
+              setTab(other);
+              document.getElementById(`tab-${other}`)?.focus();
+            }}
           >
-            <X className="h-5 w-5" />
-          </button>
+            {tabButton('overview', 'Overview')}
+            {Demo && tabButton('demo', 'Try a demo')}
+          </div>
         </div>
 
-        {Demo && (
-          <div className="flex gap-1 border-b border-zinc-200 px-6 py-3 dark:border-zinc-800" role="tablist">
-            <button role="tab" aria-selected={tab === 'overview'} onClick={() => setTab('overview')} className={tabClass(tab === 'overview')}>
-              <LayoutGrid className="h-4 w-4" /> Overview
-            </button>
-            <button role="tab" aria-selected={tab === 'demo'} onClick={() => setTab('demo')} className={tabClass(tab === 'demo')}>
-              <Play className="h-4 w-4" /> Try it here
-            </button>
-          </div>
-        )}
-
-        <div className="flex-1 overflow-y-auto p-6">
+        <div ref={scrollRef} id="project-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="flex-1 overflow-y-auto px-5 py-6 focus-visible:-outline-offset-2 sm:px-8 sm:py-8">
           {tab === 'demo' && Demo ? (
-            <Demo />
+            <>
+              <p className="mb-5 text-muted">
+                A cut-down version with sample data.{' '}
+                <a href={project.liveUrl} target="_blank" rel="noreferrer" className={linkStyle}>
+                  The live site
+                </a>{' '}
+                has everything.
+              </p>
+              <Demo />
+            </>
           ) : (
-            <div className="space-y-6">
-              <img
-                src={project.image}
-                alt={`Screenshot of ${project.title}`}
-                className="aspect-[16/8] w-full rounded-2xl border border-zinc-200 object-cover object-top dark:border-zinc-800"
-              />
-
-              <div className="flex flex-wrap items-center gap-2">
+            <>
+              <p className="max-w-2xl text-xl leading-relaxed">{project.description}</p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                  onClick={() => trackEvent('project_live_click', 'Projects', project.title)}
+                  className={buttonStyles.primary}
                 >
-                  Open live site <ArrowUpRight className="h-4 w-4" />
+                  Open live site <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </a>
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  onClick={() => trackEvent('project_code_click', 'Projects', project.title)}
+                  className={linkStyle}
                 >
-                  <Github className="h-4 w-4" /> Source code
+                  Source code
                 </a>
               </div>
+              <img src={project.image} alt={`Screenshot of ${project.title}`} width={1400} height={663} className="mt-8 w-full rounded-lg border border-line" />
 
-              <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
+              <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-[1.5fr_1fr]">
+                <div>
+                  <h3 className="text-xl font-bold">Key features</h3>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed marker:text-pen">
+                    {project.keyFeatures.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                </div>
                 <div className="space-y-6">
                   <div>
-                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">What it is</h4>
-                    <p className="mt-2 text-sm leading-relaxed">{project.description}</p>
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">Key features</h4>
-                    <ul className="mt-3 space-y-2.5">
-                      {project.keyFeatures.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-sm">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <aside className="h-fit space-y-5 rounded-2xl bg-zinc-50 p-5 dark:bg-zinc-800/50">
-                  <div>
-                    <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">Built with</h4>
-                    <ul className="mt-3 flex flex-wrap gap-1.5">
-                      {project.techStack.map((t) => (
-                        <li key={t} className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
+                    <h3 className="text-xl font-bold">Built with</h3>
+                    <p className="mt-3 leading-relaxed">{project.techStack.join(', ')}</p>
                   </div>
                   {project.architectureNotes && (
                     <div>
-                      <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">How it works</h4>
-                      <p className="mt-2 text-sm leading-relaxed">{project.architectureNotes}</p>
+                      <h3 className="text-xl font-bold">How it works</h3>
+                      <p className="mt-3 leading-relaxed">{project.architectureNotes}</p>
                     </div>
                   )}
-                </aside>
+                </div>
               </div>
-            </div>
+            </>
           )}
+          <p className="mt-10 border-t border-line pt-5">
+            <button type="button" onClick={() => onSelectProject(next)} className={`${linkStyle} inline-flex items-center gap-1.5`}>
+              Next: {next.title} <ArrowRight className="h-4 w-4" aria-hidden />
+            </button>
+          </p>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </dialog>
   );
 };

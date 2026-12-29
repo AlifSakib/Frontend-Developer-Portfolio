@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Menu, X, Moon, Sun, Download, Command } from 'lucide-react';
-import { resumeUrl } from '../data/portfolioData';
+import { Menu, Moon, PenLine, Search, Sun, X } from 'lucide-react';
+import { profile, resumeFileName, resumeUrl } from '../data/portfolioData';
 import { trackEvent } from '../utils/analytics';
 import { toggleTheme } from '../utils/theme';
 
 const NAV_LINKS = [
-  { name: 'About', id: 'about' },
   { name: 'Work', id: 'highlights' },
   { name: 'Projects', id: 'work' },
+  { name: 'About', id: 'about' },
   { name: 'Experience', id: 'experience' },
   { name: 'Skills', id: 'skills' },
   { name: 'Contact', id: 'contact' },
@@ -16,33 +15,27 @@ const NAV_LINKS = [
 
 interface NavbarProps {
   onOpenPalette: () => void;
+  onStartAnnotate: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenPalette }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
+const iconButton = 'grid h-11 w-11 place-items-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-ink lg:h-10 lg:w-10';
+
+export const Navbar: React.FC<NavbarProps> = ({ onOpenPalette, onStartAnnotate }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [active, setActive] = useState('');
 
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Highlight the section currently in the middle of the viewport
+  // Mark the section currently in the middle of the viewport
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(entry.target.id);
-          // Clear the highlight when the active section leaves the middle of the screen
           else setActive((current) => (current === entry.target.id ? '' : current));
         });
       },
       { rootMargin: '-45% 0px -50% 0px' }
     );
-    ['home', ...NAV_LINKS.map((l) => l.id)].forEach((id) => {
+    NAV_LINKS.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -56,121 +49,87 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenPalette }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [isMenuOpen]);
 
-  const themeButton = (
-    <button
-      onClick={(e) => toggleTheme({ x: e.clientX, y: e.clientY })}
-      className="rounded-full p-2.5 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
-      aria-label="Toggle dark mode"
-    >
-      {/* Both icons are rendered and CSS picks one, so prerendered HTML matches every theme */}
-      <Moon className="h-4 w-4 dark:hidden" />
-      <Sun className="hidden h-4 w-4 dark:block" />
-    </button>
+  const cvLink = (from: string, className: string) => (
+    <a href={resumeUrl} download={resumeFileName} onClick={() => trackEvent('resume_download', 'Resume', from)} className={className}>
+      Download CV
+    </a>
   );
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
-      <div
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2 transition-all duration-300 sm:px-5 ${
-          isScrolled || isMenuOpen
-            ? 'border border-zinc-200/80 bg-white/80 shadow-lg shadow-zinc-900/5 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-950/80'
-            : 'border border-transparent'
-        }`}
-      >
-        <a href="#home" className="flex items-center gap-2 font-extrabold tracking-tight text-zinc-900 dark:text-white">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-brand-500 to-violet-500 text-sm text-white">
-            A
-          </span>
-          <span className="text-base">Alif Sakib</span>
+    <header className="no-print fixed inset-x-0 top-0 z-40 border-b border-line bg-page">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
+        <a href="#home" className="font-display text-xl font-bold tracking-tight">
+          {profile.name}
         </a>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className="ml-auto hidden h-full lg:flex" aria-label="Main">
           {NAV_LINKS.map((link) => (
             <a
               key={link.id}
               href={`#${link.id}`}
-              className={`relative isolate rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
-                active === link.id
-                  ? 'text-zinc-900 dark:text-white'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+              aria-current={active === link.id ? 'true' : undefined}
+              className={`flex h-full items-center border-b-3 px-3 pt-[3px] text-[15px] font-medium transition-colors ${
+                active === link.id ? 'border-pen text-ink' : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              {active === link.id && (
-                <motion.span
-                  layoutId="nav-pill"
-                  className="absolute inset-0 -z-10 rounded-full bg-zinc-100 dark:bg-zinc-800"
-                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                />
-              )}
               {link.name}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-1 md:flex">
-          <button
-            onClick={onOpenPalette}
-            className="mr-1 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-white"
-            aria-label="Open command menu"
-          >
-            <Command className="h-3.5 w-3.5" />
-            <kbd className="font-sans">K</kbd>
+        <div className="flex items-center max-lg:ml-auto">
+          <button type="button" onClick={onOpenPalette} className={`${iconButton} max-lg:hidden`} aria-label="Search this site" title="Search (Ctrl K)">
+            <Search className="h-[18px] w-[18px]" />
           </button>
-          {themeButton}
-          <a
-            href={resumeUrl}
-            download="Alif_Sakib_Frontend_Developer_CV.pdf"
-            onClick={() => trackEvent('resume_download', 'Resume', 'Navbar')}
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
-            <Download className="h-3.5 w-3.5" /> CV
-          </a>
-        </div>
-
-        <div className="flex items-center gap-1 md:hidden">
-          {themeButton}
+          <button type="button" onClick={onStartAnnotate} className={`${iconButton} max-lg:hidden`} aria-label="Draw on this page" title="Draw on this page">
+            <PenLine className="h-[18px] w-[18px]" />
+          </button>
           <button
+            type="button"
+            onClick={(e) => toggleTheme(e.detail ? { x: e.clientX, y: e.clientY } : undefined)}
+            className={iconButton}
+            aria-label="Switch between light and dark theme"
+          >
+            {/* Both icons are rendered and CSS picks one, so prerendered HTML matches every theme */}
+            <Moon className="h-[18px] w-[18px] dark:hidden" />
+            <Sun className="hidden h-[18px] w-[18px] dark:block" />
+          </button>
+          {cvLink('Navbar', 'ml-3 inline-flex h-10 items-center rounded-lg bg-ink px-4 text-[15px] font-semibold text-page transition-colors hover:bg-pen hover:text-on-pen max-lg:hidden')}
+          <button
+            type="button"
             onClick={() => setIsMenuOpen((o) => !o)}
-            className="rounded-full p-2.5 text-zinc-800 transition hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            className={`${iconButton} -mr-2 text-ink lg:hidden`}
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
           >
             {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.nav
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="mx-auto mt-2 max-w-6xl rounded-3xl border border-zinc-200 bg-white p-3 shadow-xl md:hidden dark:border-zinc-800 dark:bg-zinc-950"
-            aria-label="Mobile"
-          >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.id}
-                href={`#${link.id}`}
-                onClick={() => setIsMenuOpen(false)}
-                className="block rounded-2xl px-4 py-3 text-base font-medium text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-900"
-              >
-                {link.name}
-              </a>
-            ))}
-            <a
-              href={resumeUrl}
-              download="Alif_Sakib_Frontend_Developer_CV.pdf"
-              onClick={() => trackEvent('resume_download', 'Resume', 'Mobile menu')}
-              className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900"
-            >
-              <Download className="h-4 w-4" /> Download CV
+      {isMenuOpen && (
+        <nav id="mobile-menu" className="drawer-in max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-line bg-page px-5 pt-2 pb-5 sm:px-8 lg:hidden" aria-label="Main">
+          {NAV_LINKS.map((link) => (
+            <a key={link.id} href={`#${link.id}`} onClick={() => setIsMenuOpen(false)} className="block border-b border-line py-3.5 font-display text-xl font-semibold">
+              {link.name}
             </a>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+          ))}
+          <div className="mt-5 flex flex-wrap gap-3">
+            {cvLink('Mobile menu', 'inline-flex h-11 items-center rounded-lg bg-ink px-5 font-semibold text-page')}
+            <button
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false);
+                onStartAnnotate();
+              }}
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-line px-4 font-semibold"
+            >
+              <PenLine className="h-4 w-4" aria-hidden /> Draw on this page
+            </button>
+          </div>
+        </nav>
+      )}
     </header>
   );
 };

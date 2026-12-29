@@ -28,11 +28,7 @@ export const GiftGenieDemo: React.FC = () => {
     "birthday" | "wedding" | "eid" | "anniversary"
   >("wedding");
   const [currency, setCurrency] = useState<"BDT" | "USD">("BDT");
-  const [budgetLimit, setBudgetLimit] = useState<number>(3500);
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([
-    "tech",
-    "art",
-  ]);
+  const [budgetLimit, setBudgetLimit] = useState<number>(7000);
   const [savedIds, setSavedIds] = useState<string[]>(["g1"]);
   const [isSimulatingAi, setIsSimulatingAi] = useState(false);
 
@@ -143,19 +139,13 @@ export const GiftGenieDemo: React.FC = () => {
     }, 600);
   };
 
-  const toggleInterest = (tag: string) => {
-    setSelectedInterests((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
-    );
-  };
-
   const toggleSave = (id: string) => {
     setSavedIds((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
   };
 
-  const currentGifts = mockCatalog[occasion] || [];
+  const currentGifts = (mockCatalog[occasion] || []).filter((gift) => gift.priceBDT <= budgetLimit);
   const symbol = currency === "BDT" ? "৳" : "$";
 
   return (
@@ -167,15 +157,11 @@ export const GiftGenieDemo: React.FC = () => {
             <Gift className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="font-bold text-base md:text-lg text-slate-900 dark:text-white flex items-center gap-2">
-              GiftGenie AI Engine Sandbox
-              <span className="text-[10px] bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-bold px-2 py-0.5 rounded-full">
-                Interactive
-              </span>
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Personalized occasion matching, localized pricing & direct store
-              routing
+            <h3 className="font-bold text-base md:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              GiftGenie
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Pick an occasion and a budget
             </p>
           </div>
         </div>
@@ -213,16 +199,16 @@ export const GiftGenieDemo: React.FC = () => {
             <RefreshCw
               className={`w-3.5 h-3.5 ${isSimulatingAi ? "animate-spin" : ""}`}
             />
-            <span>{isSimulatingAi ? "Matching..." : "Re-Run AI"}</span>
+            <span>{isSimulatingAi ? "Matching..." : "Match again"}</span>
           </button>
         </div>
       </div>
 
       {/* Interactive Controls Panel */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 my-4 p-3.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/70 dark:border-slate-800">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-4 p-3.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/70 dark:border-slate-800">
         {/* Occasion Selection */}
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+          <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-1.5">
             1. Occasion
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -249,9 +235,9 @@ export const GiftGenieDemo: React.FC = () => {
 
         {/* Budget Limit Slider */}
         <div>
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
             <span>2. Max Budget Limit</span>
-            <span className="text-rose-600 dark:text-rose-400 font-bold">
+            <span className="text-rose-700 dark:text-rose-400 font-bold">
               {symbol}
               {currency === "BDT"
                 ? budgetLimit.toLocaleString()
@@ -260,6 +246,7 @@ export const GiftGenieDemo: React.FC = () => {
           </div>
           <input
             type="range"
+            aria-label="Maximum budget"
             min={currency === "BDT" ? 1000 : 10}
             max={currency === "BDT" ? 10000 : 100}
             step={currency === "BDT" ? 250 : 5}
@@ -275,7 +262,7 @@ export const GiftGenieDemo: React.FC = () => {
             }
             className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-rose-600"
           />
-          <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+          <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mt-1">
             <span>
               {symbol}
               {currency === "BDT" ? "1,000" : "10"}
@@ -291,48 +278,19 @@ export const GiftGenieDemo: React.FC = () => {
           </div>
         </div>
 
-        {/* Interest Tags */}
-        <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
-            3. Recipient Interests
-          </label>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { id: "tech", label: "⚡ Gadgets" },
-              { id: "art", label: "🎨 Decor" },
-              { id: "coffee", label: "☕ Gourmet" },
-              { id: "fashion", label: "✨ Style" },
-            ].map((tag) => {
-              const active = selectedInterests.includes(tag.id);
-              return (
-                <button
-                  key={tag.id}
-                  onClick={() => toggleInterest(tag.id)}
-                  className={`px-2 py-1 text-xs rounded-md border transition ${
-                    active
-                      ? "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 text-indigo-700 dark:text-indigo-300 font-semibold"
-                      : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
-                  }`}
-                >
-                  {tag.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
       {/* Simulated Live Results Grid */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+        <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 px-1">
           <span className="font-semibold">
-            {currentGifts.length} AI Matching Results
-          </span>
-          <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-            <Sparkles className="w-3.5 h-3.5" /> Affiliate Ready
+            {currentGifts.length} sample suggestions
           </span>
         </div>
 
+        {currentGifts.length === 0 && (
+          <p className="py-8 text-center text-sm">Nothing in the sample list fits that budget. Try raising it.</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {currentGifts.map((gift) => {
             const isSaved = savedIds.includes(gift.id);
@@ -349,20 +307,22 @@ export const GiftGenieDemo: React.FC = () => {
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded">
+                      <span className="text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded">
                         {gift.category}
                       </span>
-                      <span className="text-[10px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded">
+                      <span className="text-xs font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded">
                         {gift.badge}
                       </span>
                     </div>
 
                     <button
                       onClick={() => toggleSave(gift.id)}
+                      aria-label={`Save ${gift.title}`}
+                      aria-pressed={isSaved}
                       className={`p-1.5 rounded-full transition ${
                         isSaved
                           ? "text-rose-600 bg-rose-50 dark:bg-rose-950/50"
-                          : "text-slate-400 hover:text-rose-600"
+                          : "text-slate-600 dark:text-slate-400 hover:text-rose-600"
                       }`}
                     >
                       <Heart
@@ -371,17 +331,17 @@ export const GiftGenieDemo: React.FC = () => {
                     </button>
                   </div>
 
-                  <h5 className="font-bold text-sm text-slate-900 dark:text-white leading-snug">
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white leading-snug">
                     {gift.title}
-                  </h5>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                     {gift.whyItsPerfect}
                   </p>
                 </div>
 
                 <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-medium">
+                    <span className="text-xs text-slate-600 dark:text-slate-400 block font-medium">
                       Estimated Price
                     </span>
                     <span className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -396,11 +356,11 @@ export const GiftGenieDemo: React.FC = () => {
                         href={s.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 px-2 py-1 bg-slate-50 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 rounded-md text-[11px] font-medium text-slate-700 dark:text-slate-200 transition"
+                        className="flex items-center gap-1 px-2 py-1 bg-slate-50 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 rounded-md text-xs font-medium text-slate-700 dark:text-slate-200 transition"
                       >
                         <span>{s.icon}</span>
                         <span>{s.name}</span>
-                        <ExternalLink className="w-2.5 h-2.5 text-slate-400" />
+                        <ExternalLink className="w-2.5 h-2.5 text-slate-600 dark:text-slate-400" />
                       </a>
                     ))}
                   </div>

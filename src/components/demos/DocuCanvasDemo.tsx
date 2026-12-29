@@ -46,26 +46,26 @@ export const DocuCanvasDemo: React.FC = () => {
     {
       id: "1",
       type: "highlight",
-      x: 28,
-      y: 55,
-      width: 220,
+      x: 18,
+      y: 119,
+      width: 344,
       height: 18,
       color: "#fef08a",
     },
     {
       id: "2",
       type: "rect",
-      x: 28,
-      y: 155,
-      width: 340,
-      height: 48,
+      x: 15,
+      y: 170,
+      width: 350,
+      height: 72,
       color: "#4f46e5",
     },
     {
       id: "3",
       type: "stamp",
       x: 240,
-      y: 225,
+      y: 270,
       width: 120,
       height: 36,
       color: "#059669",
@@ -87,12 +87,27 @@ export const DocuCanvasDemo: React.FC = () => {
     "#fef08a",
   ];
 
+  /** Pointer position in page coordinates, whatever the zoom level. */
+  const toPage = (e: { clientX: number; clientY: number }) => {
+    const rect = canvasRef.current!.getBoundingClientRect();
+    const scale = zoom / 100;
+    return { x: (e.clientX - rect.left) / scale, y: (e.clientY - rect.top) / scale };
+  };
+
+  const exportMarkup = () => {
+    const blob = new Blob([JSON.stringify({ form: formData, annotations }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "docucanvas-markup.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (activeTool === "select" || isDrawing) return;
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = Math.round(e.clientX - rect.left);
-    const y = Math.round(e.clientY - rect.top);
+    // Clicks on form fields fill the form in, they don't add markup
+    if (activeTool === "select" || mode === "fill") return;
+    const { x, y } = toPage(e);
 
     if (activeTool === "text") {
       setAnnotations((prev) => [
@@ -138,22 +153,17 @@ export const DocuCanvasDemo: React.FC = () => {
     }
   };
 
-  const startFreehand = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (activeTool !== "pen" && activeTool !== "highlight") return;
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return;
+  const startFreehand = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (mode === "fill" || (activeTool !== "pen" && activeTool !== "highlight")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     setIsDrawing(true);
-    setCurrentPath([{ x: e.clientX - rect.left, y: e.clientY - rect.top }]);
+    setCurrentPath([toPage(e)]);
   };
 
-  const drawFreehand = (e: React.MouseEvent<HTMLDivElement>) => {
+  const drawFreehand = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDrawing) return;
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setCurrentPath((prev) => [
-      ...prev,
-      { x: e.clientX - rect.left, y: e.clientY - rect.top },
-    ]);
+    const point = toPage(e);
+    setCurrentPath((prev) => [...prev, point]);
   };
 
   const endFreehand = () => {
@@ -186,15 +196,12 @@ export const DocuCanvasDemo: React.FC = () => {
             <span className="p-1.5 bg-indigo-600 rounded-lg text-white shadow-xs">
               <FileText className="w-4 h-4" />
             </span>
-            <h4 className="font-bold text-base md:text-lg text-white tracking-tight">
-              DocuCanvas Interactive Studio
-            </h4>
-            <span className="px-2 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full">
-              v2.4
-            </span>
+            <h3 className="font-bold text-base md:text-lg text-white tracking-tight">
+              DocuCanvas
+            </h3>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Multi-page vector markup, interactive form fields & live inspection
+            Mark up the page, or switch to Fill & Sign and edit the form
           </p>
         </div>
 
@@ -217,6 +224,7 @@ export const DocuCanvasDemo: React.FC = () => {
 
           <div className="flex items-center bg-slate-800 rounded-lg px-2 py-1 gap-1 text-xs text-slate-300">
             <button
+              aria-label="Zoom out"
               onClick={() => setZoom((z) => Math.max(75, z - 15))}
               className="hover:text-white p-0.5"
             >
@@ -224,6 +232,7 @@ export const DocuCanvasDemo: React.FC = () => {
             </button>
             <span className="w-10 text-center font-mono">{zoom}%</span>
             <button
+              aria-label="Zoom in"
               onClick={() => setZoom((z) => Math.min(130, z + 15))}
               className="hover:text-white p-0.5"
             >
@@ -279,6 +288,8 @@ export const DocuCanvasDemo: React.FC = () => {
                   <button
                     key={c}
                     onClick={() => setActiveColor(c)}
+                    aria-label={`Use colour ${c}`}
+                    aria-pressed={activeColor === c}
                     className={`w-5 h-5 rounded-full transition-transform ${activeColor === c ? "scale-125 ring-2 ring-white" : "hover:scale-110"}`}
                     style={{ backgroundColor: c }}
                   />
@@ -305,18 +316,19 @@ export const DocuCanvasDemo: React.FC = () => {
         </div>
 
         {/* Center Stage & Mock Document */}
-        <div className="lg:col-span-3 bg-slate-950 p-4 rounded-xl border border-slate-800 flex justify-center items-center overflow-auto min-h-[360px]">
+        <div tabIndex={0} role="group" aria-label="Document" className="lg:col-span-3 bg-slate-950 p-4 rounded-xl border border-slate-800 flex justify-center items-center overflow-auto min-h-[360px] max-sm:justify-start">
           <div
             ref={canvasRef}
             onClick={handleCanvasClick}
-            onMouseDown={startFreehand}
-            onMouseMove={drawFreehand}
-            onMouseUp={endFreehand}
+            onPointerDown={startFreehand}
+            onPointerMove={drawFreehand}
+            onPointerUp={endFreehand}
+            onPointerCancel={endFreehand}
             style={{
               transform: `scale(${zoom / 100})`,
               transformOrigin: "center center",
             }}
-            className="relative w-[380px] h-[340px] bg-white text-slate-900 rounded-lg shadow-xl p-5 select-none transition-transform duration-150 cursor-crosshair overflow-hidden"
+            className={`relative w-[380px] h-[340px] bg-white text-slate-900 rounded-lg shadow-xl p-5 select-none transition-transform duration-150 overflow-hidden shrink-0 ${mode === "fill" || activeTool === "select" ? "cursor-default" : "cursor-crosshair touch-none"}`}
           >
             {/* Mock Document Header */}
             <div className="border-b border-slate-200 pb-2 mb-3">
@@ -324,9 +336,9 @@ export const DocuCanvasDemo: React.FC = () => {
                 <span>DOC-CONTRACT-2026</span>
                 <span className="text-emerald-700 font-bold">PAGE 1 OF 1</span>
               </div>
-              <h5 className="font-bold text-sm text-slate-900 mt-0.5">
+              <h4 className="font-bold text-sm text-slate-900 mt-0.5">
                 Enterprise Service Level Agreement
-              </h5>
+              </h4>
             </div>
 
             {/* Mock Document Body Text */}
@@ -509,25 +521,17 @@ export const DocuCanvasDemo: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-4 border-t border-slate-800 text-xs text-slate-400">
         <div className="flex items-center gap-4">
           <span>
-            Active Layers:{" "}
+            Annotations:{" "}
             <strong className="text-white">{annotations.length}</strong>
-          </span>
-          <span>
-            Target Page:{" "}
-            <strong className="text-white">US Letter (8.5 × 11 in)</strong>
           </span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() =>
-              alert(
-                "DocuCanvas: High-resolution Vector PDF export generated successfully!",
-              )
-            }
+            onClick={exportMarkup}
             className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-sm"
           >
-            <Download className="w-3.5 h-3.5" /> Export PDF
+            <Download className="w-3.5 h-3.5" /> Export markup (JSON)
           </button>
         </div>
       </div>

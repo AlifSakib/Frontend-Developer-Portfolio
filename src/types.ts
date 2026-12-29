@@ -1,4 +1,4 @@
-export type SkillGroup = 'Languages & Frameworks' | 'State & Data' | 'Interactive UI' | 'Styling' | 'Testing & Tooling';
+export type SkillGroup = 'Languages & Frameworks' | 'State & Data' | 'Interactive UI' | 'Styling' | 'Testing & Tooling' | 'AI';
 
 export interface TechStackItem {
   name: string;
@@ -13,8 +13,8 @@ export interface Project {
   description: string;
   category: string;
   image: string;
-  /** Optional tall, full-page screenshot: when set, the card scrolls through it on hover. */
-  fullPageImage?: string;
+  /** The same screenshot at 700px wide, for cards and phones. */
+  imageSmall: string;
   techStack: string[];
   liveUrl: string;
   githubUrl: string;
@@ -50,7 +50,6 @@ export interface Certification {
 }
 
 export interface FocusArea {
-  icon: 'canvas' | 'realtime' | 'quality' | 'ai';
   title: string;
   description: string;
   tags: string[];
@@ -59,15 +58,10 @@ export interface FocusArea {
 export interface UserProfile {
   name: string;
   formalName: string;
-  firstName: string;
-  role: string;
-  headline: string;
   intro: string;
   location: string;
-  currentRole: string;
   isOpenToWork: boolean;
   statusText: string;
-  yearsOfExperience: string;
   aboutParagraphs: string[];
   githubUrl: string;
   linkedinUrl: string;

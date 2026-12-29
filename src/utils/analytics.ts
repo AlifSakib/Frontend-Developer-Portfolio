@@ -1,18 +1,8 @@
-// src/utils/analytics.ts
-export const GA_TRACKING_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
+type Gtag = (command: 'event', action: string, params: Record<string, unknown>) => void;
 
-// Log specific custom events (e.g., Resume Download, Project Click, Contact Form Sent)
-export const trackEvent = (
-  action: string,
-  category: string,
-  label?: string,
-  value?: number,
-) => {
-  if (typeof window !== "undefined" && (window as any).gtag && GA_TRACKING_ID) {
-    (window as any).gtag("event", action, {
-      event_category: category,
-      event_label: label,
-      value: value,
-    });
-  }
+/** Sends a custom event to Google Analytics (the tag itself is loaded in index.html). */
+export const trackEvent = (action: string, category: string, label?: string, value?: number) => {
+  if (typeof window === 'undefined') return;
+  const { gtag } = window as Window & { gtag?: Gtag };
+  gtag?.('event', action, { event_category: category, event_label: label, value });
 };

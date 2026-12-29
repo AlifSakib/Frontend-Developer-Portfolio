@@ -1,34 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { PenLine, Highlighter, Undo2, Trash2, X } from 'lucide-react';
-import { trackEvent } from '../utils/analytics';
+import { PenLine, Highlighter, Undo2, Trash2 } from 'lucide-react';
+import type { Point } from '../lib/board';
+import { smoothPath } from '../lib/strokes';
 
 type Tool = 'pen' | 'highlighter';
 
 interface Stroke {
   tool: Tool;
   color: string;
-  points: [number, number][];
+  points: Point[];
 }
 
-const PEN_COLORS = ['#6366f1', '#f43f5e', '#10b981'];
-const HIGHLIGHT_COLOR = '#facc15';
-
-/** Turns raw pointer samples into a smooth SVG path using midpoint quadratic curves. */
-function toPath(points: [number, number][]): string {
-  if (points.length === 1) {
-    const [x, y] = points[0];
-    return `M${x} ${y} l0.01 0`;
-  }
-  let d = `M${points[0][0]} ${points[0][1]}`;
-  for (let i = 1; i < points.length - 1; i++) {
-    const [x, y] = points[i];
-    const [nx, ny] = points[i + 1];
-    d += ` Q${x} ${y} ${(x + nx) / 2} ${(y + ny) / 2}`;
-  }
-  const [lx, ly] = points[points.length - 1];
-  return `${d} L${lx} ${ly}`;
-}
+const PEN_COLORS = [
+  { name: 'Blue', value: '#3d63ff' },
+  { name: 'Red', value: '#e5392c' },
+  { name: 'Green', value: '#16a366' },
+];
+const HIGHLIGHT_COLOR = '#ffd91a';
 
 interface AnnotateLayerProps {
   active: boolean;
@@ -44,7 +32,7 @@ export const AnnotateLayer: React.FC<AnnotateLayerProps> = ({ active, onActiveCh
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [current, setCurrent] = useState<Stroke | null>(null);
   const [tool, setTool] = useState<Tool>('pen');
-  const [color, setColor] = useState(PEN_COLORS[0]);
+  const [color, setColor] = useState(PEN_COLORS[0].value);
   const [pageHeight, setPageHeight] = useState(0);
 
   // Size the drawing surface to the full page
@@ -76,7 +64,7 @@ export const AnnotateLayer: React.FC<AnnotateLayerProps> = ({ active, onActiveCh
   const start = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    currentRef.current = { tool, color: tool === 'highlighter' ? HIGHLIGHT_COLOR : color, points: [[e.pageX, e.pageY]] };
+    currentRef.current = { tool, color: tool === 'highlighter' ? HIGHLIGHT_COLOR : color, points: [{ x: e.pageX, y: e.pageY }] };
     setCurrent(currentRef.current);
   };
 
@@ -84,7 +72,7 @@ export const AnnotateLayer: React.FC<AnnotateLayerProps> = ({ active, onActiveCh
     const stroke = currentRef.current;
     if (!stroke) return;
     const samples = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent];
-    currentRef.current = { ...stroke, points: [...stroke.points, ...samples.map((p) => [p.pageX, p.pageY] as [number, number])] };
+    currentRef.current = { ...stroke, points: [...stroke.points, ...samples.map((p) => ({ x: p.pageX, y: p.pageY }))] };
     setCurrent(currentRef.current);
   };
 
@@ -102,100 +90,70 @@ export const AnnotateLayer: React.FC<AnnotateLayerProps> = ({ active, onActiveCh
       : { stroke: s.color, strokeWidth: 3, strokeLinecap: 'round' as const };
 
   const toolButton = (isActive: boolean) =>
-    `grid h-9 w-9 place-items-center rounded-full transition ${
-      isActive ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900' : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
+    `grid h-10 w-10 place-items-center rounded-md transition-colors disabled:opacity-40 ${
+      isActive ? 'bg-ink text-page' : 'text-ink hover:bg-canvas'
     }`;
 
   return (
     <>
       {(active || strokes.length > 0) && (
         <svg
-          className={`absolute top-0 left-0 z-30 w-full ${active ? 'cursor-crosshair touch-none' : 'pointer-events-none'}`}
+          className={`no-print absolute top-0 left-0 z-30 w-full ${active ? 'cursor-crosshair touch-none' : 'pointer-events-none'}`}
           style={{ height: pageHeight }}
           onPointerDown={active ? start : undefined}
           onPointerMove={active ? move : undefined}
           onPointerUp={end}
           onPointerCancel={end}
+          data-testid="annotation-layer"
           aria-hidden
         >
           {[...strokes, ...(current ? [current] : [])].map((s, i) => (
-            <path key={i} d={toPath(s.points)} fill="none" strokeLinejoin="round" {...strokeProps(s)} />
+            <path key={i} d={smoothPath(s.points)} fill="none" strokeLinejoin="round" {...strokeProps(s)} />
           ))}
         </svg>
       )}
 
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full border border-zinc-200 bg-white/95 p-1.5 shadow-2xl backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95"
+      {active && (
+        <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-3">
+          <div
+            className="drawer-in pointer-events-auto flex items-center gap-1 rounded-xl border border-line bg-surface p-1.5 shadow-xl"
             role="toolbar"
             aria-label="Drawing tools"
           >
-            <button className={toolButton(tool === 'pen')} onClick={() => setTool('pen')} aria-label="Pen" aria-pressed={tool === 'pen'}>
-              <PenLine className="h-4 w-4" />
-            </button>
-            <button
-              className={toolButton(tool === 'highlighter')}
-              onClick={() => setTool('highlighter')}
-              aria-label="Highlighter"
-              aria-pressed={tool === 'highlighter'}
-            >
+            <button type="button" className={toolButton(tool === 'highlighter')} onClick={() => setTool('highlighter')} aria-label="Highlighter" aria-pressed={tool === 'highlighter'}>
               <Highlighter className="h-4 w-4" />
             </button>
-            <span className="mx-1 h-6 w-px bg-zinc-200 dark:bg-zinc-700" />
-            {PEN_COLORS.map((c) => (
-              <button
-                key={c}
-                onClick={() => {
-                  setColor(c);
-                  setTool('pen');
-                }}
-                className={`grid h-9 w-9 place-items-center rounded-full ${color === c && tool === 'pen' ? 'ring-2 ring-zinc-300 dark:ring-zinc-600' : ''}`}
-                aria-label={`Pen colour ${c}`}
-              >
-                <span className="h-4 w-4 rounded-full" style={{ background: c }} />
-              </button>
-            ))}
-            <span className="mx-1 h-6 w-px bg-zinc-200 dark:bg-zinc-700" />
-            <button className={toolButton(false)} onClick={() => setStrokes((s) => s.slice(0, -1))} aria-label="Undo" disabled={!strokes.length}>
+            {PEN_COLORS.map((c) => {
+              const selected = tool === 'pen' && color === c.value;
+              return (
+                <button
+                  key={c.value}
+                  type="button"
+                  className={toolButton(selected)}
+                  onClick={() => {
+                    setColor(c.value);
+                    setTool('pen');
+                  }}
+                  aria-label={`${c.name} pen`}
+                  aria-pressed={selected}
+                >
+                  <PenLine className="h-4 w-4" style={{ color: c.value }} />
+                </button>
+              );
+            })}
+            <span className="mx-1 h-6 w-px bg-line" />
+            <button type="button" className={toolButton(false)} onClick={() => setStrokes((s) => s.slice(0, -1))} aria-label="Undo" disabled={!strokes.length}>
               <Undo2 className="h-4 w-4" />
             </button>
-            <button className={toolButton(false)} onClick={() => setStrokes([])} aria-label="Clear drawing" disabled={!strokes.length}>
+            <button type="button" className={toolButton(false)} onClick={() => setStrokes([])} aria-label="Clear drawing" disabled={!strokes.length}>
               <Trash2 className="h-4 w-4" />
             </button>
-            <button
-              onClick={() => onActiveChange(false)}
-              className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-            >
-              <X className="h-4 w-4" /> Done
+            <button type="button" onClick={() => onActiveChange(false)} className="ml-1 h-10 rounded-md bg-ink px-4 text-sm font-semibold text-page hover:bg-pen hover:text-on-pen">
+              Done
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {!active && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            onClick={() => {
-              trackEvent('annotate_open', 'Engagement');
-              onActiveChange(true);
-            }}
-            className="group fixed right-5 bottom-5 z-40 flex h-12 items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 text-zinc-700 shadow-xl transition hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
-            aria-label="Draw on this page"
-          >
-            <PenLine className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-            <span className="max-w-0 overflow-hidden text-sm font-semibold whitespace-nowrap transition-all duration-300 group-hover:max-w-40">
-              Draw on this page
-            </span>
-          </motion.button>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </>
   );
 };

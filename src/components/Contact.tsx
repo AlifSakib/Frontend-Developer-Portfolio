@@ -1,47 +1,41 @@
 import React, { useState } from 'react';
-import { Mail, Linkedin, Github, Send, Check, Copy, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
-import emailjs from '@emailjs/browser';
 import { profile } from '../data/portfolioData';
-import { Reveal, Section } from './ui';
+import { useCopy } from '../lib/useCopy';
 import { trackEvent } from '../utils/analytics';
+import { Section, buttonStyles, linkStyle } from './ui';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 const inputClass =
-  'w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-white/50 transition outline-none focus:border-white/40 focus:bg-white/15';
+  'mt-1.5 w-full rounded-lg border border-line bg-surface px-4 py-3 text-base text-ink transition-colors placeholder:text-muted hover:border-muted focus:border-pen';
 
 export const Contact: React.FC = () => {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
   const [status, setStatus] = useState<Status>('idle');
-  const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.location.href = `mailto:${profile.email}`;
-    }
-  };
+  const { copied, copy } = useCopy((email) => (window.location.href = `mailto:${email}`));
+  const set = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [field]: e.target.value });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Hidden field that people never see but simple bots fill in
+    if (form.website) return setStatus('sent');
+
     const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
     // Without EmailJS keys, fall back to the visitor's own mail app
     if (!serviceId || !templateId || !publicKey) {
-      const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
+      const body = encodeURIComponent(`${form.message}\n\n${form.name} (${form.email})`);
       window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`Hello from ${form.name}`)}&body=${body}`;
       return;
     }
 
     setStatus('sending');
-    setError('');
     try {
+      // Loaded on demand: most visitors never send a message
+      const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.send(
         serviceId,
         templateId,
@@ -56,146 +50,82 @@ export const Contact: React.FC = () => {
       );
       trackEvent('contact_form_submit', 'Contact');
       setStatus('sent');
-      setForm({ name: '', email: '', message: '' });
+      setForm({ name: '', email: '', message: '', website: '' });
     } catch {
       setStatus('error');
-      setError(`Something went wrong sending your message. Please email me directly at ${profile.email}.`);
     }
   };
 
   return (
-    <Section id="contact">
-      <Reveal>
-        <div className="relative overflow-hidden rounded-[2rem] bg-zinc-900 px-6 py-12 sm:px-12 sm:py-16 dark:bg-zinc-900/80 dark:ring-1 dark:ring-zinc-800">
-          <div aria-hidden className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand-500/30 blur-3xl" />
-          <div aria-hidden className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-sky-500/20 blur-3xl" />
-
-          <div className="relative grid gap-12 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <p className="text-sm font-semibold tracking-[0.18em] text-brand-300 uppercase">Contact</p>
-              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Have a role or a project in mind? Let's talk.
-              </h2>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-zinc-300">
-                I'm open to full-time frontend roles and freelance work. Send a message and I'll get back to you within a day or two.
-              </p>
-
-              <div className="mt-8 space-y-3">
-                <button
-                  onClick={copyEmail}
-                  className="group flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left transition hover:bg-white/10"
-                >
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white">
-                    <Mail className="h-5 w-5" />
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-xs text-zinc-400">Email</span>
-                    <span className="block text-sm font-semibold text-white">{profile.email}</span>
-                  </span>
-                  <span className="text-zinc-400 transition group-hover:text-white">
-                    {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                  </span>
-                  <span className="sr-only" aria-live="polite">{copied ? 'Email copied' : ''}</span>
-                </button>
-
-                <div className="flex gap-3">
-                  <a
-                    href={profile.linkedinUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-                  >
-                    <Linkedin className="h-4 w-4" /> LinkedIn
-                  </a>
-                  <a
-                    href={profile.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-                  >
-                    <Github className="h-4 w-4" /> GitHub
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {status === 'sent' ? (
-              <div className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
-                <CheckCircle2 className="h-12 w-12 text-emerald-400" />
-                <h3 className="mt-4 text-xl font-bold text-white">Message sent. Thank you!</h3>
-                <p className="mt-2 text-sm text-zinc-300">I'll reply to you by email soon.</p>
-                <button onClick={() => setStatus('idle')} className="mt-6 text-sm font-semibold text-brand-300 hover:text-white">
-                  Send another message
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="sr-only">Your name</span>
-                    <input
-                      required
-                      name="name"
-                      autoComplete="name"
-                      placeholder="Your name"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className={inputClass}
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="sr-only">Your email</span>
-                    <input
-                      required
-                      type="email"
-                      name="email"
-                      autoComplete="email"
-                      placeholder="Your email"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className={inputClass}
-                    />
-                  </label>
-                </div>
-                <label className="block">
-                  <span className="sr-only">Message</span>
-                  <textarea
-                    required
-                    name="message"
-                    rows={6}
-                    placeholder="Tell me a bit about the role or project…"
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    className={`${inputClass} resize-none`}
-                  />
-                </label>
-
-                {status === 'error' && (
-                  <p role="alert" className="flex items-start gap-2 rounded-2xl bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-zinc-900 transition hover:-translate-y-0.5 hover:bg-zinc-100 disabled:translate-y-0 disabled:opacity-70 sm:w-auto"
-                >
-                  {status === 'sending' ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Sending…
-                    </>
-                  ) : (
-                    <>
-                      Send message <Send className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
+    <Section id="contact" className="border-t border-line bg-canvas">
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+        <div>
+          <h2 id="contact-title" className="text-4xl leading-[1.05] font-bold tracking-[-0.025em] sm:text-5xl">
+            Have a role or a project in mind? <span className="marker">Let's talk.</span>
+          </h2>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
+            I'm open to full-time frontend roles and freelance work. Send a message and I'll get back to you within a day or two.
+          </p>
+          <p className="mt-8">
+            <a href={`mailto:${profile.email}`} className={`${linkStyle} font-display text-2xl break-all sm:text-3xl`}>
+              {profile.email}
+            </a>
+          </p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+            <button type="button" onClick={() => copy(profile.email)} className={linkStyle} aria-live="polite">
+              {copied ? 'Address copied' : 'Copy address'}
+            </button>
+            <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" className={linkStyle}>LinkedIn</a>
+            <a href={profile.githubUrl} target="_blank" rel="noreferrer" className={linkStyle}>GitHub</a>
           </div>
         </div>
-      </Reveal>
+
+        {status === 'sent' ? (
+          <div role="status" className="self-start border-l-4 border-ok pl-6">
+            <h3 className="text-2xl font-bold">Message sent. Thank you!</h3>
+            <p className="mt-2 text-muted">I'll reply to you by email soon.</p>
+            <button type="button" onClick={() => setStatus('idle')} className={`${linkStyle} mt-4`}>
+              Send another message
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block font-semibold">
+                Your name
+                <input required name="name" autoComplete="name" value={form.name} onChange={set('name')} className={`${inputClass} font-normal`} />
+              </label>
+              <label className="block font-semibold">
+                Your email
+                <input required type="email" name="email" autoComplete="email" value={form.email} onChange={set('email')} className={`${inputClass} font-normal`} />
+              </label>
+            </div>
+            <label className="block font-semibold">
+              Message
+              <textarea
+                required
+                name="message"
+                rows={6}
+                placeholder="A bit about the role or project"
+                value={form.message}
+                onChange={set('message')}
+                className={`${inputClass} resize-y font-normal`}
+              />
+            </label>
+            <input name="website" tabIndex={-1} autoComplete="off" aria-hidden value={form.website} onChange={set('website')} className="hidden" />
+
+            {status === 'error' && (
+              <p role="alert" className="border-l-4 border-markup pl-4">
+                Your message couldn't be sent. Please email me directly at {profile.email}; what you wrote is still in the form.
+              </p>
+            )}
+
+            <button type="submit" disabled={status === 'sending'} className={`${buttonStyles.primary} disabled:opacity-60`}>
+              {status === 'sending' ? 'Sending…' : 'Send message'}
+            </button>
+          </form>
+        )}
+      </div>
     </Section>
   );
 };

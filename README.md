@@ -1,144 +1,49 @@
-# Alif Sakib — Front-End React & Next.js Developer Portfolio
+# alifsakib.me
 
-A modern, high-performance, and responsive developer portfolio web application built with **React 19**, **TypeScript**, **Tailwind CSS**, and **Vite**. Inspired by clean, minimalist design aesthetics with organic animations, live interactive project previews, an ATS-friendly printable resume, and real-time profile customization.
+My portfolio: a prerendered React site where the work samples are small working tools instead of screenshots.
 
----
+**Live:** https://alifsakib.me
 
-## 🚀 Live Demo & Features
+## What's on the page
 
-- **Iconic Hero Section**: Dynamic greeting, location badge, social links, and an organic morphing CSS border-radius blob mask developer portrait.
-- **Interactive Tech Stack Bar**: Categorized technology badges (Frontend, Backend & APIs, Specialized Libraries, Tools & DevOps) with real-time proficiency indicators and experience tooltips.
-- **About Me Showcase**: Interactive workspace presentation accompanied by a continuous rotating circular text badge (*"FRONT-END WEB DEVELOPER •"*), career highlights, and impact metrics.
-- **Curated Projects Gallery**:
-  - Filterable by categories (*All, React / Next.js, Full Stack, UI & Tools*).
-  - Alternating layout with interactive live demo sandboxes, GitHub links, tech tags, and full case study modals.
-- **ATS-Friendly Printable Resume / CV**:
-  - Tabbed breakdown of Work Experience, Education & Research, Skills Matrix, and Certifications.
-  - Built-in **1-Click Print & Save as PDF** styling optimized for standard A4 paper formatting without UI clutter.
-- **Interactive Contact Form**:
-  - 1-click email copy to clipboard.
-  - Direct message form with real-time field validation, local submission logs, and celebratory confetti effect.
-- **Theme & Personalization**:
-  - **Dark / Light Mode**: Smooth theme toggling with persistent state in `localStorage`.
-  - **In-App Profile Customizer**: Live modal to edit developer name, title, bio, contact details, and social links instantly.
+- **Flow builder:** drag nodes, connect ports, edit the condition, then send a test message and watch it travel through the graph exactly as drawn.
+- **Document editor:** highlight (snaps to lines of text), pen and box tools with undo/redo and a split view.
+- **Parcel tracking:** simulated live updates on a route map of Bangladesh, with bulk add.
+- **Side projects:** each opens in a dialog with a cut-down demo and its own link, such as `/#project/docucanvas`.
+- **Extras:** command menu (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd>), drawing on the page, light and dark themes.
 
----
+## Stack
 
-## 🛠️ Tech Stack & Architecture
+React 19, TypeScript, Tailwind CSS 4 and Vite. The editors are written from scratch with SVG and pointer events; there is no canvas, drag-and-drop or animation library. Playwright and axe cover behaviour and accessibility.
 
-### **Frontend & UI**
-- **Core**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
-- **Build Tool**: [Vite](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Animations & Effects**: CSS Keyframes, [Canvas Confetti](https://www.npmjs.com/package/canvas-confetti), [Motion](https://motion.dev/)
-
-### **Developer Profile & Skills Reflected**
-- **Frontend**: React.js, Next.js, TypeScript, JavaScript (ES6+), Redux Toolkit, Tailwind CSS, Material-UI (MUI)
-- **Backend & APIs**: Node.js, Express.js, GraphQL, Apollo Client, REST APIs, WebSockets (Socket.IO)
-- **Libraries**: React Flow (Visual Workflow Graphs), React Konva (HTML5 2D Canvas), React Slate (Rich Text), React Query, dnd-kit
-- **Testing & Tooling**: Playwright, Jest / Vitest, Git, GitHub, Docker, Vite
-
----
-
-## 📂 Project Structure
-
-```text
-├── index.html                   # HTML entry point with Google Fonts
-├── package.json                 # Project dependencies & build scripts
-├── vite.config.ts               # Vite configuration with React & Tailwind plugins
-├── metadata.json                # AI Studio application metadata
-├── src/
-│   ├── main.tsx                 # Application bootstrap entry point
-│   ├── App.tsx                  # Root layout, theme manager & section orchestrator
-│   ├── index.css                # Tailwind CSS imports & custom animations (blob, spin)
-│   ├── types.ts                 # TypeScript interfaces (UserProfile, Project, Experience, etc.)
-│   ├── data/
-│   │   └── portfolioData.ts     # Developer bio, experience, projects, skills & education data
-│   └── components/
-│       ├── Navbar.tsx           # Sticky responsive navigation & theme toggle
-│       ├── Hero.tsx             # Hero section with animated blob & quick tech badges
-│       ├── About.tsx            # About story, rotating stamp badge & key metric cards
-│       ├── Projects.tsx         # Projects showcase with filters & live modal triggers
-│       ├── ProjectModal.tsx     # Fullscreen interactive demo & case study sandbox
-│       ├── Resume.tsx           # ATS-ready resume document & interactive tabbed CV
-│       ├── Contact.tsx          # Direct contact info, copy email & validated message form
-│       ├── CustomizeModal.tsx   # Real-time profile customizer modal
-│       ├── Footer.tsx           # Copyright, social profiles & smooth scroll-to-top
-│       └── TechIcons.tsx        # High-resolution SVG vector tech stack icons
-```
-
----
-
-## 💻 Getting Started
-
-### Prerequisites
-- Node.js (v18 or higher recommended)
-- npm or yarn
-
-### Installation & Run
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/alifsakib/portfolio.git
-   cd portfolio
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Start development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-4. **Build for production**:
-   ```bash
-   npm run build
-   ```
-
-5. **Type check & lint**:
-   ```bash
-   npm run lint
-   ```
-
----
-
-## ⚙️ Customization
-
-You can update the portfolio content in two ways:
-
-1. **Directly in Code**:
-   - Edit `/src/data/portfolioData.ts` to customize profile details, work history, projects, tech skills, and certifications.
-2. **In the Browser**:
-   - Click the **"Customize Profile"** button in the top navigation bar or footer to edit your name, headline, bio, contact details, and links in real-time. Changes are stored in your browser's `localStorage`.
-
----
-
-## 🏷️ Automated Versioning & Releases
-
-The website version badge (in the Navbar and Footer) is dynamically injected from `package.json` at build time. To release a new version, use standard `npm version` commands:
+## Development
 
 ```bash
-# Bump patch version (e.g. 2.4.0 -> 2.4.1)
-npm version patch
-
-# OR bump minor version (e.g. 2.4.0 -> 2.5.0)
-npm version minor
-
-# OR bump major version (e.g. 2.4.0 -> 3.0.0)
-npm version major
+npm install
+npm run dev      # http://localhost:3000
+npm run lint     # type check
+npm run build    # client build, then prerender into dist/index.html
+npm test         # Playwright, against the production build (run the build first)
+npm run og       # regenerate the link preview image
+npm run deploy   # build and publish dist/ to the gh-pages branch
 ```
 
-When you build or deploy (`npm run build` or `npm run deploy`), Vite compiles the updated version into the UI automatically.
+The first test run needs a browser: `npx playwright install chromium`, or set `PW_CHANNEL=chrome` to use an installed Chrome.
 
----
+The contact form sends through EmailJS. Copy `.env.example` to `.env` and fill in the keys, or see [EMAILJS_SETUP.md](EMAILJS_SETUP.md). Without keys the form opens the visitor's mail app instead.
 
-## 📄 License
+## Where things are
 
-This project is licensed under the [Apache-2.0 License](LICENSE).
-Feel free to use it as an inspiration or template for your own developer portfolio!
+```text
+src/data/portfolioData.ts   all content: profile, jobs, projects, skills
+src/components/             page sections
+src/components/work/        the three work demos
+src/components/demos/       the side project demos
+src/lib/                    node board, strokes, project links, clipboard
+src/index.css               colour tokens, type and motion
+public/                     files served as they are (CNAME, 404, manifest)
+scripts/prerender.mjs       renders the app to HTML at build time
+tests/                      Playwright specs
+```
 
+Fonts are Funnel Display and Funnel Sans, self-hosted under the [SIL Open Font License](assets/fonts/OFL.txt).

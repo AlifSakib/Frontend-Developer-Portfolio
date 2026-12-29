@@ -18,7 +18,6 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
           if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
-          if (id.includes('motion')) return 'vendor-motion';
         },
       },
     },

@@ -1,107 +1,119 @@
-import React, { useState } from 'react';
-import { TrendingUp, Users, DollarSign, Activity, ArrowUpRight, ArrowDownRight, RefreshCw } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+
+type Range = '7d' | '30d' | '90d';
+const RANGES: { id: Range; label: string; days: number; bucket: number; unit: string }[] = [
+  { id: '7d', label: '7 days', days: 7, bucket: 1, unit: 'Day' },
+  { id: '30d', label: '30 days', days: 30, bucket: 3, unit: 'Days' },
+  { id: '90d', label: '90 days', days: 90, bucket: 7, unit: 'Week' },
+];
+
+interface Day {
+  revenue: number;
+  users: number;
+  orders: number;
+}
+
+/** 180 days of repeatable sample data, so every range can be compared with the one before it. */
+const DAYS: Day[] = Array.from({ length: 180 }, (_, i) => {
+  const season = 1 + 0.16 * Math.sin(i / 11) + (i % 7 > 4 ? -0.2 : 0.06);
+  const noise = 1 + 0.12 * Math.sin(i * 12.9898);
+  const users = Math.round((420 + i * 2.1) * season * noise);
+  const orders = Math.round(users * (0.034 + 0.005 * Math.sin(i / 17)));
+  return { users, orders, revenue: orders * Math.round(118 + 14 * Math.sin(i / 5)) };
+});
+
+const total = (days: Day[], key: keyof Day) => days.reduce((sum, d) => sum + d[key], 0);
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 export const AnalyticsDemo: React.FC = () => {
-  const [timeframe, setTimeframe] = useState<'7d' | '30d' | '90d'>('30d');
-  const [dataSeed, setDataSeed] = useState(1);
+  const [rangeId, setRangeId] = useState<Range>('30d');
+  const [hovered, setHovered] = useState<number | null>(null);
+  const range = RANGES.find((r) => r.id === rangeId)!;
 
-  const metrics = [
-    { label: 'Total Revenue', value: '$84,230', change: '+14.2%', isPositive: true, icon: DollarSign },
-    { label: 'Active Users', value: '18,420', change: '+22.5%', isPositive: true, icon: Users },
-    { label: 'Avg Session Time', value: '4m 32s', change: '-1.8%', isPositive: false, icon: Activity },
-    { label: 'Conversion Rate', value: '3.84%', change: '+0.6%', isPositive: true, icon: TrendingUp },
-  ];
+  const { metrics, bars, max } = useMemo(() => {
+    const now = DAYS.slice(-range.days);
+    const before = DAYS.slice(-range.days * 2, -range.days);
+    const change = (a: number, b: number) => ((a - b) / b) * 100;
+    const conversion = (d: Day[]) => (total(d, 'orders') / total(d, 'users')) * 100;
+    const bars: number[] = [];
+    // Bucket from the newest day backwards so the last bar is always complete
+    for (let end = now.length; end - range.bucket >= 0; end -= range.bucket) {
+      bars.unshift(total(now.slice(end - range.bucket, end), 'revenue'));
+    }
+    return {
+      bars,
+      max: Math.max(...bars),
+      metrics: [
+        { label: 'Revenue', value: money(total(now, 'revenue')), change: change(total(now, 'revenue'), total(before, 'revenue')) },
+        { label: 'Visitors', value: total(now, 'users').toLocaleString('en-US'), change: change(total(now, 'users'), total(before, 'users')) },
+        { label: 'Orders', value: total(now, 'orders').toLocaleString('en-US'), change: change(total(now, 'orders'), total(before, 'orders')) },
+        { label: 'Conversion', value: `${conversion(now).toFixed(2)}%`, change: change(conversion(now), conversion(before)) },
+      ],
+    };
+  }, [range]);
 
-  const chartBars = timeframe === '7d'
-    ? [45, 62, 78, 55, 89, 94, 82]
-    : timeframe === '30d'
-    ? [35, 42, 48, 55, 60, 58, 64, 72, 68, 77, 85, 92, 88, 95]
-    : [20, 30, 45, 40, 55, 65, 70, 75, 80, 85, 90, 95, 88, 92, 100];
+  const shown = hovered ?? bars.length - 1;
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl p-4 md:p-6 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800">
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h4 className="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
-            <Activity className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            Pulse Analytics Live Command Center
-          </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Interactive telemetry with dynamic time slicing</p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {(['7d', '30d', '90d'] as const).map(tf => (
+    <div className="rounded-xl border border-line p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-xl font-bold">Store overview</h3>
+        <div className="flex gap-1" role="group" aria-label="Time range">
+          {RANGES.map((r) => (
             <button
-              key={tf}
-              onClick={() => setTimeframe(tf)}
-              className={`px-3 py-1 text-xs font-semibold rounded-md transition ${
-                timeframe === tf
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-              }`}
+              key={r.id}
+              type="button"
+              aria-pressed={r.id === rangeId}
+              onClick={() => {
+                setRangeId(r.id);
+                setHovered(null);
+              }}
+              className={`min-h-9 rounded-md px-3 text-sm font-medium ${r.id === rangeId ? 'bg-ink text-page' : 'text-muted hover:bg-canvas hover:text-ink'}`}
             >
-              {tf.toUpperCase()}
+              {r.label}
             </button>
           ))}
-          <button
-            onClick={() => setDataSeed(s => s + 1)}
-            title="Refresh metrics data"
-            className="p-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
-        {metrics.map((m, idx) => {
-          const Icon = m.icon;
+      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+        {metrics.map((m) => {
+          const up = m.change >= 0;
+          const Arrow = up ? ArrowUpRight : ArrowDownRight;
           return (
-            <div key={idx} className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-                <span>{m.label}</span>
-                <Icon className="w-3.5 h-3.5 text-blue-600" />
-              </div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white mb-1">
-                {m.value}
-              </div>
-              <div className={`flex items-center text-[11px] font-semibold ${m.isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                {m.isPositive ? <ArrowUpRight className="w-3 h-3 mr-0.5" /> : <ArrowDownRight className="w-3 h-3 mr-0.5" />}
-                {m.change}
-              </div>
+            <div key={m.label}>
+              <dt className="text-sm text-muted">{m.label}</dt>
+              <dd className="mt-0.5 text-2xl font-bold tabular-nums">{m.value}</dd>
+              <dd className={`mt-0.5 flex items-center gap-1 text-sm font-medium ${up ? 'text-ok' : 'text-markup'}`}>
+                <Arrow className="h-3.5 w-3.5" aria-hidden />
+                {Math.abs(m.change).toFixed(1)}% <span className="sr-only">{up ? 'up' : 'down'} on the previous period</span>
+              </dd>
             </div>
           );
         })}
+      </dl>
+
+      <div className="mt-8 flex items-baseline justify-between gap-4 text-sm">
+        <p className="font-semibold">Revenue</p>
+        <p className="text-muted tabular-nums" aria-live="polite">
+          {range.unit} {range.bucket === 3 ? `${shown * 3 + 1}–${shown * 3 + 3}` : shown + 1}: <span className="font-semibold text-ink">{money(bars[shown])}</span>
+        </p>
       </div>
-
-      {/* Simulated Live Trend Visualizer */}
-      <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30">
-        <div className="flex justify-between items-center mb-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Live Traffic & Revenue Trajectory</span>
-          <span className="text-[11px] text-emerald-600 flex items-center gap-1 font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Stream Active
-          </span>
-        </div>
-
-        <div className="h-36 flex items-end gap-2 pt-4 px-2">
-          {chartBars.map((height, i) => {
-            const dynamicHeight = Math.min(100, Math.max(15, (height + (dataSeed * 7) % 25)));
-            return (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1.5 group h-full justify-end">
-                <div
-                  style={{ height: `${dynamicHeight}%` }}
-                  className="w-full bg-blue-500/80 hover:bg-blue-600 dark:bg-blue-500 dark:hover:bg-blue-400 rounded-t transition-all duration-300 relative"
-                >
-                  <div className="opacity-0 group-hover:opacity-100 absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] py-0.5 px-1.5 rounded pointer-events-none whitespace-nowrap shadow z-10 transition-opacity">
-                    ${dynamicHeight * 120}
-                  </div>
-                </div>
-                <span className="text-[9px] text-slate-400">P{i + 1}</span>
-              </div>
-            );
-          })}
-        </div>
+      <div className="mt-3 flex h-48 items-end border-b border-line" onPointerLeave={() => setHovered(null)}>
+        {bars.map((value, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={`${range.unit} ${i + 1}: ${money(value)}`}
+            onPointerEnter={() => setHovered(i)}
+            onFocus={() => setHovered(i)}
+            onClick={() => setHovered(i)}
+            className="flex h-full flex-1 items-end px-px sm:px-1"
+          >
+            <span className={`block w-full rounded-t-sm transition-[height] duration-300 ${i === shown ? 'bg-pen' : 'bg-pen/40'}`} style={{ height: `${(value / max) * 100}%` }} />
+          </button>
+        ))}
       </div>
     </div>
   );

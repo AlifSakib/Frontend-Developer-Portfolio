@@ -1,37 +1,76 @@
 @import "tailwindcss";
 
-/* Class-based dark mode */
+@font-face {
+  font-family: "Funnel Display";
+  src: url("../assets/fonts/funnel-display.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Funnel Sans";
+  src: url("../assets/fonts/funnel-sans.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+
+/* Class-based dark mode (used by the project demos; everything else reads the tokens below) */
 @custom-variant dark (&:is(.dark, .dark *));
 
+/*
+ * Colour tokens. The accents come from the tools of a document editor:
+ * a blue pen, a yellow highlighter and a red markup pencil.
+ */
+:root {
+  color-scheme: light;
+  --c-page: #ffffff;
+  --c-canvas: #eef1f4;
+  --c-surface: #ffffff;
+  --c-line: #d5dae1;
+  --c-dot: #c3cad4;
+  --c-ink: #14171d;
+  --c-muted: #535b69;
+  --c-pen: #1f45e0;
+  --c-pen-strong: #1735b4;
+  --c-on-pen: #ffffff;
+  --c-marker: #ffe04a;
+  --c-markup: #d92d20;
+  --c-ok: #0b7a4b;
+}
+.dark {
+  color-scheme: dark;
+  --c-page: #12151a;
+  --c-canvas: #191d24;
+  --c-surface: #20252e;
+  --c-line: #343b47;
+  --c-dot: #363e4b;
+  --c-ink: #eef0f4;
+  --c-muted: #a7afbd;
+  --c-pen: #93a8ff;
+  --c-pen-strong: #b7c5ff;
+  --c-on-pen: #10131a;
+  --c-marker: #ffe04a;
+  --c-markup: #ff7a6e;
+  --c-ok: #4fd39a;
+}
+
+@theme inline {
+  --color-page: var(--c-page);
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-pen: var(--c-pen);
+  --color-pen-strong: var(--c-pen-strong);
+  --color-on-pen: var(--c-on-pen);
+  --color-marker: var(--c-marker);
+  --color-markup: var(--c-markup);
+  --color-ok: var(--c-ok);
+}
+
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-
-  /* Brand accent: indigo leaning violet */
-  --color-brand-50: oklch(0.962 0.018 272);
-  --color-brand-100: oklch(0.93 0.034 272);
-  --color-brand-200: oklch(0.87 0.065 274);
-  --color-brand-300: oklch(0.785 0.115 274);
-  --color-brand-400: oklch(0.68 0.165 277);
-  --color-brand-500: oklch(0.585 0.215 279);
-  --color-brand-600: oklch(0.52 0.235 280);
-  --color-brand-700: oklch(0.457 0.215 281);
-  --color-brand-800: oklch(0.398 0.177 282);
-  --color-brand-900: oklch(0.359 0.135 282);
-  --color-brand-950: oklch(0.257 0.09 282);
-
-  --animate-marquee: marquee 40s linear infinite;
-}
-
-@keyframes wave {
-  0%, 60%, 100% { transform: rotate(0deg); }
-  10%, 30% { transform: rotate(14deg); }
-  20%, 40% { transform: rotate(-8deg); }
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  --font-sans: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Funnel Display", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -39,76 +78,145 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
-
   body {
-    @apply bg-white text-zinc-700 antialiased dark:bg-zinc-950 dark:text-zinc-300;
-    overflow-x: hidden;
+    @apply bg-page font-sans text-ink antialiased;
   }
-
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
   ::selection {
-    @apply bg-brand-500 text-white;
+    background: var(--c-marker);
+    color: #14171d;
   }
-
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-500;
+    @apply outline-2 outline-offset-2 outline-pen;
   }
 }
 
-@utility text-gradient {
-  @apply bg-linear-to-r from-brand-600 via-violet-500 to-sky-500 bg-clip-text text-transparent dark:from-brand-300 dark:via-violet-300 dark:to-sky-300;
-}
-
-/* Subtle dotted grid used behind the hero */
+/* The dotted surface of a node editor */
 @utility bg-dots {
-  background-image: radial-gradient(circle at 1px 1px, rgb(0 0 0 / 0.07) 1px, transparent 0);
-  background-size: 24px 24px;
-  @variant dark {
-    background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, var(--c-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Keep the dots off the text column on wide screens */
+@utility mask-canvas {
+  @variant lg {
+    mask-image: linear-gradient(to right, transparent 48%, black 62%);
   }
 }
 
-/* Fade the edges of the logo strip */
-@utility mask-fade-x {
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+/* Highlighter swipe behind a few words */
+.marker {
+  color: #14171d;
+  background: linear-gradient(var(--c-marker), var(--c-marker)) no-repeat 0 62% / 100% 80%;
+  border-radius: 0.12em;
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.edge-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.timeline-line {
+  transform-origin: top;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marker {
+    animation: marker-swipe 0.9s 0.25s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+  .edge-draw {
+    animation: edge-draw 0.9s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+  /* A dot that travels along an edge; the path is set inline with offset-path */
+  .edge-token {
+    animation: edge-travel var(--travel, 0.65s) cubic-bezier(0.5, 0, 0.4, 1) both;
+  }
+  .edge-pulse {
+    opacity: 0;
+    animation: edge-pulse 2.6s ease-in-out 3;
+  }
+  .drawer-in {
+    animation: drawer-in 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  dialog[open]::backdrop {
+    animation: fade-in 0.2s;
+  }
+  .log-in {
+    animation: log-in 0.3s ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .timeline-line {
+      animation: timeline-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 40% exit 20%;
+    }
+  }
+}
+
+@keyframes marker-swipe {
+  from { background-size: 0% 80%; color: var(--c-ink); }
+}
+@keyframes edge-draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes edge-travel {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@keyframes edge-pulse {
+  0% { offset-distance: 0%; opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes log-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes timeline-grow {
+  from { transform: scaleY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Native dialogs (project details, command menu) */
+dialog {
+  color: inherit;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+dialog::backdrop {
+  background: rgb(10 12 16 / 0.55);
 }
-::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
-  border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-/* Soft light that follows the cursor across cards (position set from JS) */
-.spotlight {
-  --spot-x: -999px;
-  --spot-y: -999px;
-  background-image: radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgb(99 102 241 / 0.09), transparent 45%);
-}
-.dark .spotlight {
-  background-image: radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgb(129 140 248 / 0.12), transparent 45%);
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /* Circular reveal when switching theme (View Transitions API) */
@@ -116,4 +224,10 @@
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

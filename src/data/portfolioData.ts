@@ -1,23 +1,23 @@
 import type { UserProfile, TechStackItem, Project, Experience, Education, Certification, FocusArea, WorkHighlight } from '../types';
 import docucanvasShot from '../../assets/project-images/doc-canvas.webp';
+import docucanvasShotSmall from '../../assets/project-images/doc-canvas-700.webp';
 import pulseShot from '../../assets/project-images/dashboard.webp';
+import pulseShotSmall from '../../assets/project-images/dashboard-700.webp';
 import kanbanShot from '../../assets/project-images/kanban.webp';
+import kanbanShotSmall from '../../assets/project-images/kanban-700.webp';
 import giftShot from '../../assets/project-images/gift.webp';
+import giftShotSmall from '../../assets/project-images/gift-700.webp';
 import auraShot from '../../assets/project-images/aura.webp';
+import auraShotSmall from '../../assets/project-images/aura-700.webp';
 
 export const profile: UserProfile = {
   name: 'Alif Sakib',
   formalName: 'Md. Sakib Hossain Alif',
-  firstName: 'Alif',
-  role: 'Frontend Developer',
-  headline: 'I build complex, interactive frontends that feel simple to use.',
   intro:
-    'Frontend Developer with 3+ years of experience in React, Next.js and TypeScript. I work on the hard parts of the UI: visual flow builders, canvas document editors, rich text editing and real-time dashboards.',
+    'Frontend developer with 3+ years in React, Next.js and TypeScript. I work on the hard parts of the UI: visual flow builders, canvas document editors, rich text and real-time dashboards.',
   location: 'Dhaka, Bangladesh',
-  currentRole: 'Frontend Developer at The Red IT',
   isOpenToWork: true,
   statusText: 'Open to new roles & freelance work',
-  yearsOfExperience: '3+',
   aboutParagraphs: [
     "I'm a frontend developer from Dhaka who enjoys turning messy, complex workflows into interfaces people can actually use. Over the last 3+ years I've worked across four product teams: a multi-channel messaging platform, a document management system, a national courier network and an agri-tech marketplace.",
     'Most of my work sits where UI gets difficult: node-based flow builders with React Flow, canvas editors with React Konva, rich text with Slate, and live data over WebSockets and GraphQL. I care about clean, typed code, automated tests with Playwright, and documentation the next developer can follow.',
@@ -30,28 +30,24 @@ export const profile: UserProfile = {
 
 export const focusAreas: FocusArea[] = [
   {
-    icon: 'canvas',
     title: 'Complex interactive UIs',
     description:
       'Visual flow builders, canvas-based document editors, form and query builders, and rich text editing for non-technical users.',
     tags: ['React Flow', 'React Konva', 'Slate', 'dnd-kit'],
   },
   {
-    icon: 'realtime',
     title: 'Real-time & data-heavy apps',
     description:
       'Dashboards and tracking systems that stay in sync with the backend, from API contracts to live WebSocket updates.',
     tags: ['GraphQL', 'Apollo', 'WebSockets', 'React Query'],
   },
   {
-    icon: 'quality',
     title: 'Reliable, maintainable code',
     description:
       'Typed components, state that is easy to reason about, end-to-end tests that catch regressions early, and clear docs for the team.',
     tags: ['TypeScript', 'Redux Toolkit', 'Playwright'],
   },
   {
-    icon: 'ai',
     title: 'Building with AI',
     description:
       'I use Claude Code and custom Claude skills every day to move faster on features and refactoring, and I build AI into products, like the Gemini-powered recommendations in GiftGenie.',
@@ -87,12 +83,9 @@ export const techStackList: TechStackItem[] = [
   { name: 'Git', iconKey: 'git', group: 'Testing & Tooling' },
   { name: 'Docker', iconKey: 'docker', group: 'Testing & Tooling' },
   { name: 'Vite', iconKey: 'vite', group: 'Testing & Tooling' },
-];
 
-/** Logos shown in the scrolling strip under the hero (only ones with a real icon). */
-export const marqueeTech = [
-  'react', 'nextjs', 'typescript', 'javascript', 'tailwind', 'redux', 'reactquery',
-  'graphql', 'reactflow', 'reactkonva', 'nodejs', 'mui', 'vite', 'git', 'docker',
+  { name: 'Claude Code', iconKey: 'claude', group: 'AI' },
+  { name: 'Google Gemini API', iconKey: 'gemini', group: 'AI' },
 ];
 
 export const projects: Project[] = [
@@ -104,6 +97,7 @@ export const projects: Project[] = [
       'Multi-page annotation canvas with drawing and shape tools, a form builder with fill-and-sign mode, split-screen visual diffing and PDF export, all running in the browser.',
     category: 'Canvas',
     image: docucanvasShot,
+    imageSmall: docucanvasShotSmall,
     techStack: ['React 19', 'TypeScript', 'Tailwind CSS', 'jsPDF'],
     liveUrl: 'https://docu-canvas-zeta.vercel.app',
     githubUrl: 'https://github.com/AlifSakib/DocuCanvas',
@@ -126,6 +120,7 @@ export const projects: Project[] = [
       'Interactive charts, conversion funnels and a live transaction feed, with time-range comparison and a responsive layout that works from phone to wide screen.',
     category: 'Dashboard',
     image: pulseShot,
+    imageSmall: pulseShotSmall,
     techStack: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Recharts'],
     liveUrl: 'https://pulse-analytics-lyart.vercel.app',
     githubUrl: 'https://github.com/AlifSakib/pulse-analytics',
@@ -146,6 +141,7 @@ export const projects: Project[] = [
       'Uses Google Gemini to suggest gifts for weddings, Eid, birthdays and more, with budget tiers in BDT and USD, links to local shops and a WhatsApp ordering flow for gift hampers.',
     category: 'AI',
     image: giftShot,
+    imageSmall: giftShotSmall,
     techStack: ['React', 'TypeScript', 'Google Gemini API'],
     liveUrl: 'https://giftgenie-liard.vercel.app',
     githubUrl: 'https://github.com/AlifSakib/giftgenie',
@@ -165,6 +161,7 @@ export const projects: Project[] = [
       'Kanban board with smooth drag-and-drop between columns, priority and assignee tags, subtask checklists and time estimates, saved locally so nothing is lost on refresh.',
     category: 'Productivity',
     image: kanbanShot,
+    imageSmall: kanbanShotSmall,
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Motion'],
     liveUrl: 'https://cocreate-workflow-kanban-suite.vercel.app',
     githubUrl: 'https://github.com/AlifSakib/COCREATE-WORKFLOW-KANBAN-SUITE',
@@ -185,6 +182,7 @@ export const projects: Project[] = [
       'City search, hourly and 7-day forecasts, air quality, UV and wind details, with backgrounds that change with the weather.',
     category: 'API App',
     image: auraShot,
+    imageSmall: auraShotSmall,
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Chart.js', 'REST API'],
     liveUrl: 'https://aura-global-weather-air-quality-hub.vercel.app',
     githubUrl: 'https://github.com/AlifSakib/Aura-Global-Weather-Air-Quality-Hub',
@@ -216,7 +214,7 @@ export const experiences: Experience[] = [
       'Use Claude Code and custom Claude skills to speed up development and refactoring.',
       'Fix UI issues and write clear documentation for the team.',
     ],
-    tech: ['React', 'Next.js', 'TypeScript', 'React Flow', 'GraphQL', 'Slate', 'Playwright'],
+    tech: ['React', 'Next.js', 'TypeScript', 'React Flow', 'GraphQL', 'REST APIs', 'Slate', 'Playwright', 'Claude Code'],
   },
   {
     id: 'fairpattern',
@@ -265,7 +263,7 @@ export const experiences: Experience[] = [
   },
 ];
 
-/** The most interesting things I've built at work (company code is private, so these are described, not shown). */
+/** The most interesting things I've built at work. Company code is private, so each has a small working demo made for this site. */
 export const workHighlights: WorkHighlight[] = [
   {
     id: 'flow-builder',
@@ -308,6 +306,13 @@ export const workHighlights: WorkHighlight[] = [
   },
 ];
 
+/** How AI fits into my work, in three short steps. */
+export const aiUse: { title: string; text: string }[] = [
+  { title: 'Plan', text: 'I give Claude Code the goal, the ticket and our project conventions.' },
+  { title: 'Build', text: 'It handles the repetitive work, while skills, subagents, MCP, hooks and guardrails keep it fast and on track.' },
+  { title: 'Review', text: 'I read every change before it goes to the team. The code is still my responsibility.' },
+];
+
 /** Quotes I like about building software (and life). Only well-attributed ones. */
 export const devQuotes: { text: string; author: string }[] = [
   {
@@ -330,6 +335,26 @@ export const devQuotes: { text: string; author: string }[] = [
   { text: 'Code is like humor. When you have to explain it, it’s bad.', author: 'Cory House' },
   { text: 'Talk is cheap. Show me the code.', author: 'Linus Torvalds' },
 ];
+
+/** Names a tool goes by in the `tech` / `techStack` lists, when it isn't its own name. */
+const TOOL_ALIASES: Record<string, string[]> = {
+  React: ['React 19'],
+  'Redux Toolkit': ['Redux'],
+  GraphQL: ['Apollo GraphQL'],
+  'Apollo Client': ['Apollo GraphQL'],
+  'REST APIs': ['REST API'],
+  'WebSockets (Socket.IO)': ['Socket.IO'],
+};
+
+/** Where a tool shows up in my jobs and side projects. */
+export function whereUsed(tool: string) {
+  const names = [tool, ...(TOOL_ALIASES[tool] ?? [])];
+  const uses = (list: string[]) => list.some((t) => names.includes(t));
+  return {
+    jobs: experiences.filter((e) => uses(e.tech)),
+    projects: projects.filter((p) => uses(p.techStack)),
+  };
+}
 
 export const education: Education[] = [
   {
@@ -361,4 +386,5 @@ export const certifications: Certification[] = [
   },
 ];
 
+export const resumeFileName = 'Alif_Sakib_Frontend_Developer_CV.pdf';
 export { default as resumeUrl } from '../../assets/resume/MD. SAKIB HOSSAIN ALIF - Frontend Developer CV.pdf';

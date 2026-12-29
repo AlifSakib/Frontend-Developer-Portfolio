@@ -1,23 +1,12 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VZ8NJB7QZH"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-VZ8NJB7QZH');
-    </script>
-    
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- Primary SEO Meta Tags -->
     <title>Alif Sakib | Frontend Developer (React, Next.js, TypeScript)</title>
-    <meta name="title" content="Alif Sakib | Frontend Developer (React, Next.js, TypeScript)" />
     <meta name="description" content="Frontend Developer with 3+ years of experience building complex, interactive web apps with React, Next.js and TypeScript: visual flow builders, canvas document editors and real-time dashboards." />
-    <meta name="keywords" content="Frontend Developer, React Developer, Next.js, TypeScript, GraphQL, WebSockets, React Flow, React Konva, Dhaka, Bangladesh" />
     <meta name="author" content="Md. Sakib Hossain Alif" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://alifsakib.me/" />
@@ -29,6 +18,9 @@
     <meta property="og:title" content="Alif Sakib | Frontend Developer (React, Next.js, TypeScript)" />
     <meta property="og:description" content="Frontend Developer with 3+ years of experience building complex, interactive web apps with React, Next.js and TypeScript: visual flow builders, canvas document editors and real-time dashboards." />
     <meta property="og:image" content="https://alifsakib.me/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Alif Sakib: I build complex, interactive frontends that feel simple to use." />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -37,21 +29,16 @@
     <meta name="twitter:description" content="Frontend Developer with 3+ years of experience building complex, interactive web apps with React, Next.js and TypeScript: visual flow builders, canvas document editors and real-time dashboards." />
     <meta name="twitter:image" content="https://alifsakib.me/assets/og-image.png" />
 
-    <!-- Optimized Non-Blocking Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-    </noscript>
+    <!-- Self-hosted fonts: preload the two files used above the fold -->
+    <link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin />
     
     <!-- Favicon & Icons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="manifest" href="/assets/favicon/site.webmanifest">
+    <link rel="icon" href="/assets/favicon/favicon.ico" sizes="any" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Structured Data (JSON-LD) for E-E-A-T & Rich Snippets -->
     <script type="application/ld+json">
@@ -83,7 +70,16 @@
       } catch (e) {}
     </script>
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#12151a" media="(prefers-color-scheme: dark)" />
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VZ8NJB7QZH"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-VZ8NJB7QZH');
+    </script>
   </head>
   <body>
     <div id="root"></div>

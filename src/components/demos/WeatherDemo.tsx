@@ -20,11 +20,11 @@ export const WeatherDemo: React.FC = () => {
     <div className="bg-white dark:bg-slate-900 rounded-xl p-4 md:p-6 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
         <div>
-          <h4 className="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+          <h3 className="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
             <CloudSun className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            Aura Meteorological Hub Prototype
-          </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Live atmospheric metrics with multi-city switching</p>
+            Aura Weather
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Switch city or units</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -58,7 +58,7 @@ export const WeatherDemo: React.FC = () => {
               <div className="flex items-center gap-1.5 text-blue-100 text-xs font-medium mb-1">
                 <MapPin className="w-3.5 h-3.5" /> {current.name}
               </div>
-              <h3 className="text-3xl font-extrabold">{temp}°{unit}</h3>
+              <p className="text-3xl font-extrabold">{temp}°{unit}</p>
               <p className="text-sm text-blue-100 mt-0.5">{current.condition}</p>
             </div>
             <MainIcon className="w-16 h-16 text-amber-300 drop-shadow-md" />
@@ -86,7 +86,7 @@ export const WeatherDemo: React.FC = () => {
           <div className="space-y-2">
             {current.forecast.map((t, idx) => (
               <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-700/40 last:border-0">
-                <span className="text-slate-500">Day {idx + 1}</span>
+                <span className="text-slate-600 dark:text-slate-400">Day {idx + 1}</span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
                   {unit === 'C' ? t : Math.round((t * 9) / 5 + 32)}°{unit}
                 </span>
